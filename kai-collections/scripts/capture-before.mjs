@@ -1,11 +1,17 @@
 /**
- * npm run capture:before [-- --origin=https://kaicollections.com]
+ * npm run capture:before [-- --origin=https://kaicollections.com] [-- --currency=EGP|auto]
  *
  * Films the CURRENT kaicollections.com for the BEFORE section — homepage, a
  * collection and a product page — exactly as a visitor sees it today:
  *
  *   phone   432 CSS px wide × 2.5 (the film's 1080 px), one tall capture per page → public/film/before/
  *   desktop 1440×900 CSS px, first screen + long page       → output/before/        (review / handoff)
+ *
+ * Prices: KAI's currency-converter widget (BUCKS) converts prices by the visitor's IP location,
+ * so from a machine abroad the site shows USD. KAI is an Egyptian label selling in EGP, so by
+ * default the script does what a visitor in Egypt would do and picks "Egyptian Pound (EGP)" in
+ * KAI's own currency selector (--currency=auto leaves the widget's choice alone). The choice is
+ * recorded in research/before-capture.json.
  *
  * Pop-ups are dismissed; nothing is restyled. The captures are third-party UI
  * and KAI photography, so both folders are git-ignored and stay on the machine
@@ -28,6 +34,7 @@ import { ROOT, arg } from './lib/server.mjs';
 const ORIGIN = String(arg('origin', 'https://kaicollections.com')).replace(/\/$/, '');
 const FILM = resolve(ROOT, 'public/film/before');
 const DESK = resolve(ROOT, 'output/before');
+const CURRENCY = String(arg('currency', 'EGP')).toUpperCase();
 const STAGE = resolve(ROOT, '.cache/before');
 const RECORD = resolve(ROOT, 'research/before-capture.json');
 const W = 432;
@@ -56,6 +63,27 @@ async function load(page, url) {
   if (!res) throw new Error(`${url}: no response`);
   if (res.status() !== 200) throw new Error(`${url}: HTTP ${res.status()}`);
   return res;
+}
+
+/**
+ * Picks CURRENCY in KAI's own currency selector, as a visitor would (the widget otherwise converts by
+ * IP location). The widget keeps the choice for the following pages; a page already showing it is left
+ * alone. Throws when the selector or the currency cannot be found, so prices are never filmed by accident.
+ */
+async function currency(page) {
+  if (CURRENCY === 'AUTO') return 'auto (widget default by IP location)';
+  const selector = page.locator('.buckscc-select-styled').first();
+  await selector.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+  if (!(await selector.isVisible().catch(() => false))) return 'shop currency (no converter widget shown)';
+  if ((await selector.innerText()).trim() !== CURRENCY) {
+    await selector.click();
+    await page.getByText(new RegExp(`\\(${CURRENCY}\\)`)).locator('visible=true').first().click({ timeout: 5000 });
+    await page.waitForTimeout(1500);
+  }
+  const shown = (await selector.innerText()).trim();
+  if (shown !== CURRENCY) throw new Error(`currency selector shows ${shown}, not ${CURRENCY}`);
+  await page.keyboard.press('Escape').catch(() => {});
+  return `${CURRENCY}, chosen in KAI's currency selector`;
 }
 
 async function dismiss(page) {
@@ -116,6 +144,7 @@ const phone = await pass('phone', async (dir) => {
     const res = await load(page, ORIGIN + p.path);
     await page.waitForTimeout(2500);
     await dismiss(page);
+    const prices = await currency(page);
     // scroll through so KAI's lazy images load, then one tall capture: the sticky header appears once,
     // at the top, exactly as it sits on the phone (stacked screen captures would repeat it mid-scroll)
     for (let i = 0; i < p.screens; i++) {
@@ -131,7 +160,7 @@ const phone = await pass('phone', async (dir) => {
     const shots = [`/film/before/${file}`];
     console.log('[before] phone', file, height + 'px');
     film.pages[p.key] = { url: ORIGIN + p.path, shots, height };
-    record[p.key] = { url: ORIGIN + p.path, status: res.status(), title: await page.title(), viewport: `${W}×${H} @2.5`, files: shots.map((s) => s.split('/').pop()) };
+    record[p.key] = { url: ORIGIN + p.path, status: res.status(), title: await page.title(), viewport: `${W}×${H} @2.5`, prices, files: shots.map((s) => s.split('/').pop()) };
   }
   await ctx.close();
   return { film, record };
@@ -151,6 +180,7 @@ const desktop = await pass('desktop', async (dir) => {
     const res = await load(page, ORIGIN + p.path);
     await page.waitForTimeout(2500);
     await dismiss(page);
+    const prices = await currency(page);
     await settle(page);
     await page.screenshot({ path: resolve(dir, `desktop-${p.key}.jpg`), type: 'jpeg', quality: 86 });
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
@@ -167,6 +197,7 @@ const desktop = await pass('desktop', async (dir) => {
       status: res.status(),
       title: await page.title(),
       viewport: '1440×900 @1',
+      prices,
       pageHeight: height,
       files: [`desktop-${p.key}.jpg`, `desktop-${p.key}-long.jpg`],
     };

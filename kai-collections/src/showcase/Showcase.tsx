@@ -4,7 +4,7 @@ import { Seascape } from '../components/Seascape';
 import { Icon, Logo, Price } from '../components/ui';
 import { BY_SLUG } from '../data/catalog';
 import { LOGO, MEDIA_ON, imgUrl } from '../data/media';
-import { HorizonStage, horizonState } from '../home/Horizon';
+import { HorizonStage, headTone, horizonState } from '../home/Horizon';
 import { LIGHTS, mixLight, type Light } from '../gl/sea';
 import { DURATION, E, FILM_PRODUCT, ease, lerp, path, seg, type BeforeManifest, type PlateManifest } from './film';
 import './showcase.css';
@@ -468,7 +468,7 @@ function HomeStrip({ p, y }: { p: PlateManifest['plates']; y: number }) {
 
 function HorizonOverlay({ t, p, y }: { t: number; p: number; y: number }) {
   return (
-    <div className="film-hz horizon" data-tone={horizonState(p).idx < 3 ? 'dark' : 'light'} style={{ transform: `translate3d(0,${y}px,0)` }}>
+    <div className="film-hz horizon" data-tone={headTone(p)} style={{ transform: `translate3d(0,${y}px,0)` }}>
       <div className="horizon__head wrap">
         <div className="kicker label">
           <span className="kicker__n num">02</span>

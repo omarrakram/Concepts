@@ -1,6 +1,7 @@
 {
   "origin": "https://kaicollections.com",
-  "capturedAt": "2026-10-15T23:53:56.623Z",
+  "capturedAt": "2026-12-05T09:37:44.417Z",
+  "desktopCapturedAt": "2026-12-05T09:37:44.417Z",
   "note": "Live captures of kaicollections.com. Images are kept local (git-ignored); this file records what was captured.",
   "phone": {
     "home": {
@@ -8,6 +9,7 @@
       "status": 200,
       "title": "KAI Collections",
       "viewport": "432×768 @2.5",
+      "prices": "EGP, chosen in KAI's currency selector",
       "files": [
         "home.jpg"
       ]
@@ -17,6 +19,7 @@
       "status": 200,
       "title": "SS26 Mens Swimwear – Kai Collections",
       "viewport": "432×768 @2.5",
+      "prices": "EGP, chosen in KAI's currency selector",
       "files": [
         "collection.jpg"
       ]
@@ -26,6 +29,7 @@
       "status": 200,
       "title": "Festival del Mare Swim Shorts – Kai Collections",
       "viewport": "432×768 @2.5",
+      "prices": "EGP, chosen in KAI's currency selector",
       "files": [
         "product.jpg"
       ]
@@ -37,7 +41,8 @@
       "status": 200,
       "title": "KAI Collections",
       "viewport": "1440×900 @1",
-      "pageHeight": 9187,
+      "prices": "EGP, chosen in KAI's currency selector",
+      "pageHeight": 7754,
       "files": [
         "desktop-home.jpg",
         "desktop-home-long.jpg"
@@ -48,6 +53,7 @@
       "status": 200,
       "title": "SS26 Mens Swimwear – Kai Collections",
       "viewport": "1440×900 @1",
+      "prices": "EGP, chosen in KAI's currency selector",
       "pageHeight": 3273,
       "files": [
         "desktop-collection.jpg",
@@ -59,7 +65,8 @@
       "status": 200,
       "title": "Festival del Mare Swim Shorts – Kai Collections",
       "viewport": "1440×900 @1",
-      "pageHeight": 2254,
+      "prices": "EGP, chosen in KAI's currency selector",
+      "pageHeight": 2613,
       "files": [
         "desktop-product.jpg",
         "desktop-product-long.jpg"

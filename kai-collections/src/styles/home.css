@@ -18,8 +18,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 48%;
-  background: linear-gradient(0deg, rgba(16, 44, 54, 0.6), rgba(16, 44, 54, 0.3) 45%, rgba(16, 44, 54, 0));
+  height: 54%;
+  background: linear-gradient(0deg, rgba(16, 44, 54, 0.62), rgba(16, 44, 54, 0.4) 40%, rgba(16, 44, 54, 0.16) 72%, rgba(16, 44, 54, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -62,7 +62,7 @@
   gap: 8px 12px;
   align-items: center;
   white-space: nowrap;
-  text-shadow: 0 1px 3px rgba(10, 30, 40, 0.5), 0 0 18px rgba(10, 30, 40, 0.55);
+  text-shadow: 0 0 1px rgba(10, 30, 40, 0.55), 0 1px 3px rgba(10, 30, 40, 0.5), 0 0 20px rgba(10, 30, 40, 0.6);
 }
 /* the pill sits on pale sunlit water: give it its own deep, frosted ground */
 .hero__kick .concept-tag {
@@ -1553,6 +1553,7 @@
   .build__sum .label-sm {
     font-size: 9px;
     letter-spacing: 0.12em;
+    text-wrap: balance;
   }
   .build__total {
     font-size: 22px;
