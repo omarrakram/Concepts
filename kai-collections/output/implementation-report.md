@@ -1,7 +1,7 @@
 # KAI COLLECTIONS — The Art of Escape · implementation report
 
 Unofficial speculative concept by Omar Akram. Not affiliated with KAI Collections.
-Repository `omarrakram/Concepts` · branch **`KAI`** · folder `kai-collections/` · first build 14–15 Oct 2026 · **production completion 15–16 Oct 2026** (direct access to kaicollections.com).
+Repository `omarrakram/Concepts` · branch **`KAI`** · folder `kai-collections/` · first build 14–15 Oct 2026 · **production completion 15–16 Oct 2026** (direct access to kaicollections.com) · **review and QA pass 19 Oct – 5 Dec 2026** (§5a).
 
 ---
 
@@ -16,15 +16,15 @@ The first build ran without access to kaicollections.com and was honest about it
 | Rendered material studies | **KAI's own close-up photographs** of seven cloths, with a ×3 loupe on the full-resolution file and that product's own composition |
 | Rendered light studies in the journal | **KAI's campaign and product photographs** (16 homepage images) in escape doors, departments, journal, lookbook, stores, mega menu |
 | Typeset "KAI" wordmark | **KAI's official logo** (nav, menu, footer, finale, film) — and its KAI letters now stand on the WebGL horizon |
-| Text-view BEFORE | **Genuine phone captures** of kaicollections.com (home, SS26 Mens Swimwear, Festival del Mare Swim Shorts) captured 2026-10-15 |
+| Text-view BEFORE | **Genuine phone captures** of kaicollections.com (home, SS26 Mens Swimwear, Festival del Mare Swim Shorts), first captured 2026-10-15 and recaptured 2026-12-05 for the final film (§7) |
 | `npm run sync` never exercised | Run, found broken, fixed (§3) |
 
 ## 2. Rights and the public repository
 
-- KAI's logo and photographs are **referenced by URL** from KAI's own CDN — the files kaicollections.com itself serves (CORS `*`). None is stored in the repository; a unit test fails if a media file appears outside the git-ignored film folders.
+- KAI's logo and photographs are **referenced by URL** from KAI's own CDN — the files kaicollections.com itself serves (CORS `*`). None is stored in the repository; a unit test fails if git would commit any image, video or audio file other than the concept's own favicon.
 - Anything that *captures* KAI's media is generated locally and **delivered separately**: BEFORE captures (`public/film/before/`, `output/before/`), film plates (`public/film/plates/`), site screenshots, the contact sheet and the MP4. The previously committed plates, screenshots, contact sheet and MP4 (from the first build) were removed from the tip of the branch, because the regenerated versions show KAI's photography. History was not rewritten.
 - Committed text records instead: `research/before-capture.json` (URLs, time, viewports, titles, HTTP status), `output/video-verification.json`, manifests.
-- `VITE_KAI_MEDIA=off npm run build` produces a build that requests nothing from KAI's CDN (verified: 0 requests across home, shop, product, lookbook, stores, sets; products show labelled sketches; the logo becomes a typeset stand-in that says it is not KAI's logo). Use it for any public hosting KAI has not approved.
+- `VITE_KAI_MEDIA=off npm run build` produces a build that requests nothing from KAI's CDN (verified: 0 requests across home, shop, product, lookbook, stores, sets; products show labelled sketches; the logo becomes a typeset stand-in that says it is not KAI's logo). Use it for any public hosting KAI has not approved. Since the review pass, that build also strips any locally captured film plates and BEFORE captures from its output and its `/showcase` says KAI's media is excluded, and its copy no longer claims photographs come from KAI's CDN.
 - The concept stays labelled as unofficial everywhere (footer, film lockup, About). Not deployed.
 
 ## 3. `npm run sync` — run, verified, fixed
@@ -59,6 +59,33 @@ KAI shoots mostly 2:3 portraits — studio frames on light grey, and on-location
 
 `/` · `/shop` · `/shop/men` · `/shop/women` · `/shop/kids` · `/shop/swimwear` · `/shop/linen` · `/shop/resort` · `/shop/everyday` · `/shop/sets` · `/shop/new-arrivals` · `/shop/sale` · `/product/:handle` (374) · `/lookbook` · `/about` · `/stores` · `/showcase` (+ `?stage`, `?capture`, `?t=`, `?loop`) · 404.
 
+## 5a. Review and QA pass (19 Oct – 5 Dec 2026)
+
+An adversarial code review (site, scripts, honesty of claims, each finding re-checked by a second reviewer) and a screenshot audit of every route at 360/390/768/1024/1440 px found real defects. All were fixed, each with a test where testable:
+
+**Site**
+- **The media-off build blanked the homepage** (the outfit builder had no in-stock pieces without photos and threw). It now shows sketches; empty slots are skipped. A unit test renders the builder with media off.
+- **Per-size prices were ignored**: KAI prices some sizes differently (e.g. 3XL of two reduced swim shorts at the full EGP 1,699). The product page, quick view, bag lines and subtotal now use the chosen size's price, and sale marks appear only when compare-at exceeds it.
+- Search silently dropped sold-out pieces matched outside their name (/shop?q=kids showed 15 of 18).
+- The film stage and the media-off build: see §2.
+- The Material Edit "×3" loupe magnified ~1.1× off-centre; it is now a true ×3 of the point under the pointer.
+- "Added — view bag" added a second unit; a swipe kept the previous photo's close-up; arrow keys from a sold-out size jumped to the wrong size; stale stored bag entries from the first build inflated the badge; a sold-out Lookbook piece was shown without a sold-out mark; one material slug was wrong.
+
+**Scripts**
+- The sync parser missed compositions after `<br data-…>` and "Male Model is …" lines. `npm run sync -- --descriptions-only` (new) re-read KAI's descriptions on 2026-12-05 and corrected 8 products (composition and model lines for the women's knit short/polo, model lines for the linen overshirts) without touching the 2026-10-15 prices, sizes or stock. Products without a written composition: 95 → 91.
+- The sync now refuses to overwrite the catalog when a department collection comes back empty or the store cannot be read; fixture runs write only to `.cache/`.
+- Captures: BEFORE pages must answer HTTP 200 and a pass is published only when it fully succeeds; plates and screenshots fail when a photograph did not load (checked on the network, since the site swaps a failed photo for a sketch); the plate manifest is written only after a clean capture.
+- Backdrop sampling keeps a photograph's backdrop when it cannot be read; the preview server no longer leaves orphans; the browser launcher passes proxy credentials; verify-video honours `FFMPEG`/`FFPROBE`; manifests no longer claim checks that did not run.
+
+**Visual** (screenshot audit)
+- The Horizon's chapter text drifted off the left edge and under the product cards at 768–1024 px (now a tablet layout; text stays in the gutter).
+- The phone time rail truncated into garbled labels.
+- Prices broke between "EGP" and the amount.
+- The phone builder bar covered half a card.
+- Low-contrast hero kicker, concept chip, rail and Atlas labels.
+- The finale button vanished in the sun glint; 768 px department panels clipped "Shop women"; mobile-menu links were 14 px tall.
+- The nav's blur never applied (minifier kept only the `-webkit-` declaration).
+
 ## 6. Testing
 
 {{TESTING}}
@@ -91,10 +118,12 @@ Bundle: JS 765 KB (175 KB gzip) — of which the 374-product catalog is the larg
 
 ## 9. Known limitations
 
-- Prices and availability are a snapshot (2026-10-15), not live; the site says so on every product page. Re-run `npm run sync` to refresh (between two syncs five hours apart, 14 products changed price or stock). A re-check on 2026-10-19 found prices unchanged on the film's pieces but sizes moved: Black Sade One Piece M (38) has sold out (the film's XS (34) is still available), and Festival del Mare M (32-34) and Yellow Zebra L (34-36), sold out in the snapshot, now show as available. The snapshot was kept, because the film, research and this report all describe it.
-- 95 products have no written composition on KAI's page; the concept shows the fabric named in the title and says the composition is not stated.
+- Prices and availability are a snapshot (2026-10-15), not live; the site says so on every product page. Re-run `npm run sync` to refresh (between two syncs five hours apart, 14 products changed price or stock). A re-check on 2026-10-19 found prices unchanged on the film's pieces but sizes moved: Black Sade One Piece M (38) has sold out (the film's XS (34) is still available), and Festival del Mare M (32-34) and Yellow Zebra L (34-36), sold out in the snapshot, now show as available. The snapshot was kept, because the film, research and this report all describe it. By 2026-12-05 the drift is larger: Festival del Mare is EGP 999 (was 1,189) and Black Sade One Piece EGP 1,199 with only XS (34) left. The film's BEFORE (captured 2026-12-05) shows KAI's prices of that day; its AFTER shows the concept's 2026-10-15 snapshot.
+- 91 products have no written composition on KAI's page; the concept shows the fabric named in the title and says the composition is not stated.
 - Public hosting of KAI's photographs and logo needs KAI's permission (use `VITE_KAI_MEDIA=off` otherwise).
 - kaicollections.ae could not be reached and Instagram redirects to a login wall from this environment; UAE storefront and social content are not audited directly.
+- KAI's currency widget converts prices by the visitor's IP location (USD from this machine); the BEFORE capture selects EGP in KAI's own selector, as a visitor in Egypt would (`--currency=auto` leaves it alone).
+- The first-session media (2026-10-15 BEFORE captures, the 2026-10-16 MP4, screenshots) were lost with a replaced cloud machine, since by design they were never committed; they were regenerated on 2026-12-05 (§7).
 - WebGL in headless/software renderers is slow; real GPUs render it in milliseconds. A CSS-gradient fallback covers browsers without WebGL.
 
 ## 10. Git delivery

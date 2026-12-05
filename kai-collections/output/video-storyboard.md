@@ -8,9 +8,9 @@
 
 | Time | Scene | Picture | Sound |
 | --- | --- | --- | --- |
-| 0.00–1.10 | **BEFORE — Homepage** | Genuine phone capture of today's kaicollections.com (`npm run capture:before`, 2026-10-15): announcement bar, KAI header, the "End of season sale — up to 70% off" hero, New Arrivals — scrolling. Chip: "Before · kaicollections.com". | Quiet room tone; soft click on load. |
-| 1.10–2.20 | **BEFORE — Collection** | Live capture: SS26 Mens Swimwear — filter/sort bar, grid of swim shorts with "Save 41%" badges and EGP prices. | Click on page change. |
-| 2.20–2.80 | **BEFORE — Product** | Live capture: Festival del Mare Swim Shorts — gallery, EGP 1,189.00 (was 1,699.00), add to cart. | Click; the tide begins to rise underneath (2.40). |
+| 0.00–1.10 | **BEFORE — Homepage** | Genuine phone capture of kaicollections.com (`npm run capture:before`, 2026-12-05, prices in EGP chosen in KAI's own currency selector): "International shipping available" bar, KAI header, the winter new-drop hero (a couple in knitwear), New Arrivals knit zip sweaters at EGP 1,999.00, "Effortless, elegant, worn all winter" — scrolling. Chip: "Before · kaicollections.com". | Quiet room tone; soft click on load. |
+| 1.10–2.20 | **BEFORE — Collection** | Live capture: SS26 Mens Swimwear — category tiles, filter/sort bar, a grid of swim shorts with "Save 50%" badges at EGP 999.00 (was 1,999.00). | Click on page change. |
+| 2.20–2.80 | **BEFORE — Product** | Live capture: Festival del Mare Swim Shorts — gallery, EGP 999.00 (was 1,999.00) with KAI's floating currency selector sitting over the price, only the two sizes still in stock (L, 3XL; KAI hides sold-out sizes), add to cart. | Click; the tide begins to rise underneath (2.40). |
 | 2.80–3.45 | **THE TRANSFORMATION — the tide** | A glowing tide line rises from the bottom; below it the live sea, above it the old page drifting up and blurring until the water covers the frame. | Band-passed noise sweeping up, breaking at 3.45. |
 | 3.45–5.50 | **AFTER — Brand impact** | The tide recedes to the horizon; **KAI's own logo letters** rise out of the water — refracted while submerged, then standing in plaster-white relief, reflected in the waves, the sun above the A. "The art *of escape.*" masks in; the nav (with KAI's logo) and "Explore the collection" arrive. Chip: "After · KAI — The Art of Escape · concept". | Sub boom + three-bell chord on the reveal; ocean ambience and a D major 9 pad bloom. |
 | 5.50–7.00 | **AFTER — Homepage** | The real mobile homepage scrolls: hero away, "Kai is the Hawaiian word for *ocean.*", the sourced facts — then The Horizon slides up from below as the same ocean. | 120 bpm soft kick and shaker start. |
@@ -23,5 +23,6 @@
 ## Honesty notes
 
 - Every AFTER frame is the finished concept: live components rendered at `t`, or screenshots of the built site (`npm run capture:plates`). No mock-ups. Product photographs and the logo are KAI's own, loaded from KAI's CDN.
-- The BEFORE is genuine footage: phone screenshots of kaicollections.com captured on 2026-10-15 (record: `research/before-capture.json`), scrolled in the film. If the captures are absent, the film shows a labelled text view of KAI's own copy instead — never a fabricated screenshot.
-- "The art of escape" and "Made for the hand" are concept copy. Prices are those listed on KAI on the capture date.
+- The BEFORE is genuine footage: phone screenshots of kaicollections.com captured on 2026-12-05 (record: `research/before-capture.json`), scrolled in the film. KAI's currency widget converts prices by the visitor's IP location; the capture picks "Egyptian Pound (EGP)" in KAI's own selector, as a visitor in Egypt would. Nothing on the page is restyled. If the captures are absent, the film shows a labelled text view of KAI's own copy instead — never a fabricated screenshot.
+- Dates: the BEFORE shows kaicollections.com on 2026-12-05; the AFTER uses the concept's catalog snapshot of 2026-10-15 (prices, sizes, stock), as the concept's product pages say. The two are different pieces, so no price is shown twice.
+- "The art of escape" and "Made for the hand" are concept copy. Prices in the BEFORE are KAI's on 2026-12-05; prices in the AFTER are KAI's on 2026-10-15, the concept's snapshot date.
