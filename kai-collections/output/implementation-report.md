@@ -92,9 +92,9 @@ An adversarial code review (site, scripts, honesty of claims, each finding re-ch
 
 ## 7. Film
 
-`output/kai-before-after-16s.mp4` — **delivered separately, not committed** (it shows KAI's photography and live captures of kaicollections.com). Re-rendered on 2026-10-16 from the final build: plates recaptured (`npm run render -- --plates`), 960 frames rendered headless through `/showcase?capture` in 637 s, encoded in 66 s.
+`output/kai-before-after-16s.mp4` — **delivered separately, not committed** (it shows KAI's photography and live captures of kaicollections.com). Final render 2026-12-05 from the reviewed build: BEFORE recaptured, plates recaptured (`npm run render -- --plates`, 16 plate groups, every photograph checked to load), 960 frames rendered headless through `/showcase?capture` in about 90 s, encoded in about 50 s. (The first-session render of 2026-10-16 was lost with that cloud machine; see §9.)
 
-| Check (`npm run verify:video`, 2026-10-16T10:07:31Z) | Result |
+| Check (`npm run verify:video`, 2026-12-05T09:46:30Z) | Result |
 | --- | --- |
 | Duration (container / video / audio) | 16.000 s / 16.000 s / 16.000 s |
 | Frames · rate | 960 · 60/1 |
@@ -102,13 +102,12 @@ An adversarial code review (site, scripts, honesty of claims, each finding re-ch
 | Video | H.264 High, yuv420p, ≈12.5 Mbit/s, faststart (moov first) |
 | Audio | AAC, 48 kHz stereo, ≈192 kbit/s — synthesised in `scripts/make-audio.mjs` |
 | Black stretches · frozen stretches | none · none |
-| File | 25,396,622 bytes (24.22 MB) |
+| File | 25,476,166 bytes (24.3 MB) |
 
 All 13 checks pass; the full record is `output/video-verification.json`, the contact sheet (24 frames) is `output/showcase-contact-sheet.png` (local only).
 
-- **BEFORE (0–2.8 s) is genuine footage**: phone captures (432 × 768 CSS px at 2.5×) of kaicollections.com's homepage, SS26 Mens Swimwear and Festival del Mare Swim Shorts, captured 2026-10-15T23:53Z with `npm run capture:before` (all HTTP 200; record in `research/before-capture.json`). Each page is one tall capture scrolled in the film, so KAI's sticky header appears once, as on the phone. Desktop captures at 1440 × 900 (first screen + long page) are in `output/before/` for review — local only.
-- **AFTER** is the finished concept: live components rendered at `t` (the sea, KAI's logo letters on the horizon, The Horizon with KAI's photographs) and plates photographed from the built site (homepage, wardrobes, Women shop, Black Sade One Piece product page, size, bag, Builder, Journal, Atlas). The storyboard and timings are unchanged (`output/video-storyboard.md`).
-- The only visible differences from the 2026-10-16 00:06 render are the ones the site gained since: square packshots shown whole (kids pair, builder towel) and the phone shop toolbar.
+- **BEFORE (0–2.8 s) is genuine footage**: phone captures (432 × 768 CSS px at 2.5×) of kaicollections.com's homepage, SS26 Mens Swimwear and Festival del Mare Swim Shorts, captured 2026-12-05 with `npm run capture:before` (all HTTP 200; prices in EGP chosen in KAI's own currency selector; record in `research/before-capture.json`). It shows the site as it was that day: the winter new drop on the homepage, swim shorts at EGP 999 (was 1,999), and KAI's floating currency selector over the product price. Each page is one tall capture scrolled in the film, so KAI's sticky header appears once, as on the phone. Desktop captures at 1440 × 900 (first screen + long page) are in `output/before/` for review — local only.
+- **AFTER** is the finished concept: live components rendered at `t` (the sea, KAI's logo letters on the horizon, The Horizon with KAI's photographs) and plates photographed from the built site (homepage, wardrobes, Women shop, Black Sade One Piece product page, size, bag, Builder, Journal, Atlas). Its prices are the concept's 2026-10-15 snapshot, as its product pages say. Storyboard and timings unchanged (`output/video-storyboard.md`).
 
 ## 8. Deployment readiness
 
