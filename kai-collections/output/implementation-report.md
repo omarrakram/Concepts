@@ -88,7 +88,20 @@ An adversarial code review (site, scripts, honesty of claims, each finding re-ch
 
 ## 6. Testing
 
-{{TESTING}}
+All run on 2026-12-05, on the final code, in this repository and again in a clean checkout of the pushed branch (`git archive` of `origin/KAI`, fresh `npm ci`, no local plates or captures).
+
+| Check | Result |
+| --- | --- |
+| `npm run typecheck` (TypeScript strict) | clean |
+| `npm test` (Vitest) | **48 / 48**: catalog contract and reconciliation, sync parser (incl. `<br data-…>`, "Male Model" lines), sync sanity checks, `--descriptions-only` (field-only replacement, refusal on an empty read), shop logic, per-size prices, search incl. sold-out pieces, size stepping, stored-state restore, editorial references in stock or marked sold out, material slugs, the outfit builder with media off, rights hygiene (no image, video or audio file that git would commit except the favicon) |
+| `npm run build` | passes; JS 768 kB (178 kB gzip), CSS 64 kB (14 kB gzip), film split into its own chunk |
+| `npm run test:e2e` (Playwright, desktop 1440 + touch phone 390) | **84 / 84** in the working copy (film capture stage seeks real plates) and **84 / 84** in the clean checkout (film stage shows its "not part of this build" message) |
+| Widths | every route at **360, 390, 768, 1024, 1440 px**: visible, no horizontal overflow, no console or page errors (E2E) |
+| Accessibility | axe WCAG 2 A/AA: no serious or critical violations on `/`, `/shop/women`, a product page, `/shop/sets`, `/lookbook`, `/about`, `/stores`; axe colour contrast (no serious failures) on the women's shop and a product page, excluding the photo-backed page head and sketch captions; keyboard paths for search, size picker, menu and drawers |
+| `VITE_KAI_MEDIA=off` build | **0** requests to kaicollections.com or cdn.shopify.com across `/`, `/shop`, `/shop/women`, `/shop/sets`, a product page, `/lookbook`, `/about`, `/stores`, `/showcase`; no page errors; homepage and builder render; `film/plates` and `film/before` hold only `.gitkeep` although this machine has local captures |
+| Visual audit | every route captured at all five widths plus menu, search, quick view and bag states (local screenshots, not committed). The homepage audit at all widths found the defects listed in §5a, all fixed and re-checked by screenshot; the automated audit of the other pages was cut short by usage limits, so those pages rely on the E2E width checks and a manual review of the 8 delivery screenshots |
+| Rights / secrets scan of tracked files | only `public/favicon.svg` (the concept's own); no tokens, keys or credentials; no files outside `kai-collections/` changed except one index line in the repository's root README (from the first build) |
+| Film | 13 / 13 verification checks (§7) |
 
 ## 7. Film
 
@@ -111,9 +124,9 @@ All 13 checks pass; the full record is `output/video-verification.json`, the con
 
 ## 8. Deployment readiness
 
-`vercel.json` (Vite, `npm ci`, `npm run build`, `dist`, SPA rewrite excluding `/assets/` and `/film/`, immutable asset caching, `noindex`). No backend, no secrets, no localhost URLs in the bundle. Root Directory `kai-collections`; add `VITE_KAI_MEDIA=off` unless KAI approves public use of its media. `/showcase` on a clean checkout explains that the film is delivered separately. **Not deployed** (no authorisation).
+`vercel.json` (Vite, `npm ci`, `npm run build`, `dist`, SPA rewrite excluding `/assets/` and `/film/`, immutable asset caching, `noindex`). No backend, no secrets, no localhost URLs in the bundle. Root Directory `kai-collections`; add `VITE_KAI_MEDIA=off` unless KAI approves public use of its media. `/showcase` on a clean checkout explains that the film is delivered separately, and in a media-off build that KAI's media is excluded. **Not deployed** (no authorisation).
 
-Bundle: JS 765 KB (175 KB gzip) — of which the 374-product catalog is the largest part — CSS 61 KB (13 KB gzip); film code split into its own chunk.
+Bundle: JS 768 kB (178 kB gzip) — of which the 374-product catalog is the largest part — CSS 64 kB (14 kB gzip); film code split into its own chunk.
 
 ## 9. Known limitations
 
