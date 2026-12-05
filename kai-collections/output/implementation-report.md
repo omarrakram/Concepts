@@ -105,9 +105,9 @@ All run on 2026-12-05, on the final code, in this repository and again in a clea
 
 ## 7. Film
 
-`output/kai-before-after-16s.mp4` — **delivered separately, not committed** (it shows KAI's photography and live captures of kaicollections.com). Final render 2026-12-05 from the reviewed build: BEFORE recaptured, plates recaptured (`npm run render -- --plates`, 16 plate groups, every photograph checked to load), 960 frames rendered headless through `/showcase?capture` in about 90 s, encoded in about 50 s. (The first-session render of 2026-10-16 was lost with that cloud machine; see §9.)
+`output/kai-before-after-16s.mp4` — **delivered separately, not committed** (it shows KAI's photography and live captures of kaicollections.com). Final render 2026-12-05 from the reviewed build: BEFORE recaptured, plates recaptured (`npm run render -- --plates`, 16 plate groups, every photograph checked to load), 960 frames rendered headless through `/showcase?capture` in about 90 s, encoded in about 46 s; re-rendered once more after the homepage quotes and photo credits were dated (§9). (The first-session render of 2026-10-16 was lost with that cloud machine; see §9.)
 
-| Check (`npm run verify:video`, 2026-12-05T09:46:30Z) | Result |
+| Check (`npm run verify:video`, 2026-12-05T11:01:09Z) | Result |
 | --- | --- |
 | Duration (container / video / audio) | 16.000 s / 16.000 s / 16.000 s |
 | Frames · rate | 960 · 60/1 |
@@ -115,7 +115,7 @@ All run on 2026-12-05, on the final code, in this repository and again in a clea
 | Video | H.264 High, yuv420p, ≈12.5 Mbit/s, faststart (moov first) |
 | Audio | AAC, 48 kHz stereo, ≈192 kbit/s — synthesised in `scripts/make-audio.mjs` |
 | Black stretches · frozen stretches | none · none |
-| File | 25,476,166 bytes (24.3 MB) |
+| File | 25,517,175 bytes (24.3 MB) |
 
 All 13 checks pass; the full record is `output/video-verification.json`, the contact sheet (24 frames) is `output/showcase-contact-sheet.png` (local only).
 
@@ -142,4 +142,18 @@ Bundle: JS 768 kB (178 kB gzip) — of which the 374-product catalog is the larg
 
 ## 10. Git delivery
 
-{{GIT}}
+Repository `omarrakram/Concepts`, branch **`KAI`** only, with normal pushes. Nothing was force-pushed or merged, `main` was not touched, and no other branch was created. Commits are authored `Claude <noreply@anthropic.com>`. Every change is inside `kai-collections/`, apart from one index entry in the repository's root README from the first build.
+
+| Commit | |
+| --- | --- |
+| `298ea3c`, `bc612d4` | First build (14–15 Oct) |
+| `85162c1` | Production pass: live catalog, KAI photography and logo, live BEFORE, rights separation |
+| `bb6744a`, `7a36fe5`, `1eaec3e` | Research fact-checks begun; film-stage fix for SPA hosts; snapshot drift recorded |
+| `7fe6710` | e2e falls back to a preinstalled Chromium |
+| `fe61a4c` | Review fixes in the site (§5a) |
+| `2911910`, `e313085` | Script hardening (checkpoint, then completed) and the `--descriptions-only` refresh |
+| `d793808` | Visual fixes at every width; BEFORE recaptured in EGP |
+| `497c04b`, `212190b`, `3d4b019` | Storyboard, film record, testing results |
+| `f423c9e`, `c9298dc` | SS26 homepage material dated; UAE stockists; brand audit, sources and current-site audit fact-checked |
+
+Each push was confirmed with `git ls-remote origin refs/heads/KAI` matching the local `HEAD`. A clean checkout of the pushed branch (`git archive`, `npm ci`) typechecks, passes the unit tests, builds, and passes the E2E suite (§6). The final commit SHA, which this file cannot contain, is given in the delivery note.

@@ -1,7 +1,7 @@
 {
   "file": "output/kai-before-after-16s.mp4",
-  "bytes": 25476166,
-  "megabytes": 24.3,
+  "bytes": 25517175,
+  "megabytes": 24.34,
   "format_duration": "16.000000",
   "video": {
     "codec": "h264",
@@ -12,7 +12,7 @@
     "r_frame_rate": "60/1",
     "frames": "960",
     "duration": "16.000000",
-    "bit_rate": "12533350"
+    "bit_rate": "12553855"
   },
   "audio": {
     "codec": "aac",
@@ -65,5 +65,5 @@
     "no_black_stretches": true,
     "no_freezes": true
   },
-  "verifiedAt": "2026-12-05T09:46:30.023Z"
+  "verifiedAt": "2026-12-05T11:01:09.935Z"
 }
