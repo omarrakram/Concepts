@@ -1,4 +1,5 @@
-import { defineConfig, devices } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { chromium, defineConfig, devices } from '@playwright/test';
 
 /**
  * End-to-end suite. Runs against the production build (vite preview).
@@ -11,6 +12,9 @@ const egress = process.env.HTTPS_PROXY || process.env.https_proxy;
 const proxy = egress ? { server: egress, bypass: '127.0.0.1,localhost,::1' } : undefined;
 // …while the local preview server stays direct (Playwright otherwise forces loopback through the proxy)
 if (egress) process.env.PLAYWRIGHT_DISABLE_FORCED_CHROMIUM_PROXIED_LOOPBACK = '1';
+/** Playwright's own Chromium when it is installed; otherwise a preinstalled one (CHROMIUM_PATH, or /opt/pw-browsers/chromium). */
+const preinstalled = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
+const executablePath = existsSync(chromium.executablePath()) ? undefined : preinstalled;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -25,7 +29,7 @@ export default defineConfig({
     baseURL: process.env.BASE_URL ?? 'http://127.0.0.1:4173',
     reducedMotion: 'reduce',
     trace: 'retain-on-failure',
-    launchOptions: { proxy, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
+    launchOptions: { proxy, executablePath, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },
   projects: [
     { name: 'desktop', use: { viewport: { width: 1440, height: 900 } }, testIgnore: /mobile\.spec/ },
