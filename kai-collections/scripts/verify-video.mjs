@@ -7,16 +7,25 @@
  * and frozen stretches and builds a contact sheet for a human to look at.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { openSync, readSync, statSync, writeFileSync, closeSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, openSync, readSync, statSync, writeFileSync, closeSync } from 'node:fs';
+import { dirname, extname, join, resolve } from 'node:path';
 import { ROOT, arg } from './lib/server.mjs';
 
 const FILE = resolve(ROOT, arg('file', 'output/kai-before-after-16s.mp4'));
+// the same ffmpeg render.mjs encodes with; ffprobe from FFPROBE, else beside FFMPEG when it is there, else PATH
+const FFMPEG = process.env.FFMPEG || 'ffmpeg';
+const beside = /[\\/]/.test(FFMPEG) ? join(dirname(FFMPEG), 'ffprobe' + extname(FFMPEG)) : null;
+const FFPROBE = process.env.FFPROBE || (beside && existsSync(beside) ? beside : 'ffprobe');
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 });
 /** ffmpeg prints filter reports on stderr even when it succeeds */
-const ffmpegLog = (args) => spawnSync('ffmpeg', args, { encoding: 'utf8', maxBuffer: 64 << 20 }).stderr;
+const ffmpegLog = (args) => {
+  const r = spawnSync(FFMPEG, args, { encoding: 'utf8', maxBuffer: 64 << 20 });
+  if (r.error) throw r.error;
+  if (r.status !== 0) throw new Error(`${FFMPEG} exited ${r.status ?? r.signal}: ${(r.stderr ?? '').trim().split('\n').slice(-3).join(' | ')}`);
+  return r.stderr ?? '';
+};
 
-const probe = JSON.parse(run('ffprobe', ['-v', 'error', '-count_frames', '-show_format', '-show_streams', '-of', 'json', FILE]));
+const probe = JSON.parse(run(FFPROBE, ['-v', 'error', '-count_frames', '-show_format', '-show_streams', '-of', 'json', FILE]));
 const v = probe.streams.find((s) => s.codec_type === 'video');
 const a = probe.streams.find((s) => s.codec_type === 'audio');
 
@@ -37,7 +46,7 @@ const freeze = ffmpegLog(['-hide_banner', '-i', FILE, '-vf', 'freezedetect=n=-60
 
 const sheetTimes = [0.5, 1.6, 2.5, 3.1, 3.7, 4.6, 5.3, 6.2, 6.9, 7.3, 7.8, 8.3, 8.8, 9.5, 10.3, 10.75, 11.2, 11.7, 12.2, 12.7, 13.3, 14.4, 15.2, 15.95];
 const sel = sheetTimes.map((t) => `eq(n\\,${Math.round(t * 60)})`).join('+');
-execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', FILE, '-vf', `select='${sel}',scale=270:480,tile=8x3:padding=6:margin=6:color=0x173843`, '-frames:v', '1', '-fps_mode', 'vfr', resolve(ROOT, 'output/showcase-contact-sheet.png')]);
+execFileSync(FFMPEG, ['-y', '-v', 'error', '-i', FILE, '-vf', `select='${sel}',scale=270:480,tile=8x3:padding=6:margin=6:color=0x173843`, '-frames:v', '1', '-fps_mode', 'vfr', resolve(ROOT, 'output/showcase-contact-sheet.png')]);
 
 const num = (x) => Number(x);
 const checks = {

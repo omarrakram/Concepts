@@ -4,10 +4,12 @@
  * Reveal choreography is settled first so every element is in its final state, and every
  * photograph on screen (KAI's, loaded from KAI's CDN) has decoded. The screenshots show KAI's
  * photography, so output/screenshots/ is git-ignored and delivered separately.
+ * A photograph that fails to load on the network (the site would show its sketch instead) is
+ * reported per shot, and the run exits 1.
  */
 import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { launch, SETTLE_CSS } from './lib/browser.mjs';
+import { launch, watchImages, SETTLE_CSS } from './lib/browser.mjs';
 import { ROOT, arg, startServer } from './lib/server.mjs';
 
 const OUT = resolve(ROOT, 'output/screenshots');
@@ -17,10 +19,12 @@ const browser = await launch();
 
 const DESKTOP = { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 };
 const MOBILE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+const failures = {};
 
 async function shot(name, ctxOpts, path, prepare) {
   const ctx = await browser.newContext(ctxOpts);
   const page = await ctx.newPage();
+  const failed = watchImages(page);
   await page.goto(server.base + path, { waitUntil: 'networkidle' });
   await page.addStyleTag({ content: SETTLE_CSS });
   await page.evaluate(() => document.fonts.ready);
@@ -41,6 +45,10 @@ async function shot(name, ctxOpts, path, prepare) {
   });
   await page.screenshot({ path: resolve(OUT, `${name}.png`), timeout: 120000 });
   console.log('[shots]', `${name}.png`);
+  if (failed.length) {
+    failures[name] = [...failed];
+    console.error(`[shots] ✗ ${name}.png: ${failed.length} photographs failed to load:\n  ${failed.join('\n  ')}`);
+  }
   await ctx.close();
 }
 const toSection = (sel, offset = 0) => async (page) => {
@@ -77,3 +85,7 @@ await shot('resort-atlas', DESKTOP, '/', async (p) => {
 await shot('mobile-shop', MOBILE, '/shop/women', toSection('[data-testid=toolbar]', -120));
 await browser.close();
 server.stop();
+if (Object.keys(failures).length) {
+  console.error(`[shots] ✗ photographs missing from ${Object.keys(failures).join(', ')}`);
+  process.exit(1);
+}

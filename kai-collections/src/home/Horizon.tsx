@@ -89,6 +89,9 @@ export function horizonState(p: number) {
   };
 }
 
+/** Ink for the section head, read from the sky behind it: it turns light as soon as golden hour darkens the sky. */
+export const headTone = (p: number): Chapter['tone'] => (p < 0.57 ? 'dark' : 'light');
+
 export function Arches({ rise, horizon }: { rise: number; horizon: number }) {
   return (
     <svg
@@ -118,14 +121,19 @@ export function Arches({ rise, horizon }: { rise: number; horizon: number }) {
 
 /** d: signed distance (in chapters) from this chapter's centre. */
 function ChapterView({ c, d, mobile, sharp = false }: { c: Chapter; d: number; mobile: boolean; sharp?: boolean }) {
-  const op = Math.max(0, Math.min(1, (0.5 - Math.abs(d)) * (sharp ? 9 : 4)));
+  const k = sharp ? 9 : 4;
+  const op = Math.max(0, Math.min(1, (0.5 - Math.abs(d)) * k));
   const p = c.product ? BY_SLUG.get(c.product) : undefined;
   const q = c.second ? BY_SLUG.get(c.second) : undefined;
-  const drift = -d * (mobile ? 34 : 48);
+  // 0 while the chapter is fully opaque, 1 once it has faded out: the big moves happen only as it fades
+  const out = ss(0.5 - 1 / k, 0.5, Math.abs(d)) * Math.sign(d);
+  // the text never leaves the gutter: it holds still while legible and slips at most a gutter's width as it fades
+  const textShift = `calc(${(-out).toFixed(4)} * var(--gutter))`;
+  const drift = -(d * (mobile ? 8 : 10) + out * (mobile ? 16 : 14));
   const style: CSSProperties = { opacity: op, visibility: op < 0.02 ? 'hidden' : 'visible' };
   return (
     <div className={`hz-ch hz-ch--${c.id} hz-ch--${c.tone}`} style={style} aria-hidden={op < 0.5} data-testid={`hz-${c.id}`}>
-      <div className="hz-ch__text" style={{ transform: `translate3d(${drift * 0.5}vw,0,0)` }}>
+      <div className="hz-ch__text" style={{ transform: `translate3d(${textShift},0,0)` }}>
         <div className="label-sm hz-ch__time num">{c.time}</div>
         <h3 className="display hz-ch__title">{c.title}</h3>
         <p className="serif hz-ch__line">{c.line}</p>
@@ -210,7 +218,7 @@ export function HorizonStage({
         <div className="hz-rail__ticks">
           {CHAPTERS.map((c, i) => (
             <span key={c.id} className={i === st.idx ? 'is-on' : ''}>
-              <b className="num">{c.time}</b> {c.title}
+              <b className="num">{c.time}</b> <span className="hz-rail__t">{c.title}</span>
             </span>
           ))}
         </div>
@@ -265,7 +273,7 @@ export function Horizon() {
       data-testid="horizon"
       aria-labelledby="hz-title"
       data-progress={p.toFixed(3)}
-      data-tone={CHAPTERS[horizonState(p).idx].tone}
+      data-tone={headTone(p)}
     >
       <div className="horizon__sticky">
         <div className="horizon__head wrap">

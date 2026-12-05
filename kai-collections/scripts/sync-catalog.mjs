@@ -1,5 +1,6 @@
 /**
  * npm run sync [-- --origin=https://kaicollections.com] [-- --fixture=dir] [-- --no-image-check] [-- --no-backdrops]
+ * npm run sync -- --descriptions-only
  *
  * Builds the concept's catalog DIRECTLY from KAI's public Shopify storefront:
  *
@@ -18,6 +19,17 @@
  *                                         against the live store (current / listed /
  *                                         no longer listed)
  *
+ * A read that looks broken — products.json empty, a department collection empty (Shopify answers
+ * a missing or renamed collection with an empty list), no CDN prefix — writes nothing (exit 3).
+ *
+ * --descriptions-only re-reads /products.json and re-derives ONLY the description fields (material,
+ * details, fit, model, care) of the products already in the catalog; everything else — prices,
+ * sizes, stock, images and their backdrops, order, groups, counts — stays exactly as it is. The
+ * catalog head records it as `descriptions: { checkedAt, method, changed, notFound }`.
+ *
+ * --fixture=dir reads products.json and collection-<handle>.json from dir instead of the network
+ * and writes to .cache/sync-fixture/ (git-ignored), never over the tracked files.
+ *
  * Photography is REFERENCED, never copied: image entries are paths on KAI's own
  * Shopify CDN (cdn.shopify.com) and the browser loads them from there. No image
  * file is downloaded into this repository. Product copy is reduced to factual
@@ -30,13 +42,17 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { writeCatalog } from './lib/catalog-file.mjs';
+import { fileURLToPath } from 'node:url';
+import { CATALOG, readCatalog, writeCatalog } from './lib/catalog-file.mjs';
 import { ROOT, arg } from './lib/server.mjs';
 
 const ORIGIN = String(arg('origin', 'https://kaicollections.com')).replace(/\/$/, '');
 const FIXTURE = arg('fixture');
 const CHECK_IMAGES = !arg('no-image-check', false);
 const BACKDROPS = !arg('no-backdrops', false);
+const DESCRIPTIONS_ONLY = !!arg('descriptions-only', false);
+/** a fixture run never overwrites the tracked catalog or research files */
+const FIXTURE_OUT = resolve(ROOT, '.cache/sync-fixture');
 
 /** KAI's live navigation (Men › Summer, Women › Summer, Kids) → concept departments. */
 export const DEPARTMENTS = { men: 'ss26-mens', women: 'ss26-womens', kids: 'ss26-kids-swim' };
@@ -71,7 +87,7 @@ export function lines(html) {
   // innermost list items only — KAI nests a whole list inside one <li> on some pages
   const items = [...h.matchAll(/<li[^>]*>((?:(?!<li)[\s\S])*?)<\/li>/gi)].map((m) => clean(m[1])).filter(Boolean);
   const paras = [...h.replace(/<ul[\s\S]*?<\/ul>/gi, '').matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
-    .flatMap((m) => m[1].split(/<br\s*\/?>/i))
+    .flatMap((m) => m[1].split(/<br\b[^>]*>/i))
     .map(clean)
     .filter(Boolean);
   if (!items.length && !paras.length && h.trim()) return { items: [], paras: [clean(h)] };
@@ -175,6 +191,9 @@ export const money = (v, from) => {
   return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
 };
 
+/** "Model is 88 kg …", "Male Model is 183 cm & 78 kg …", "Female model …" */
+export const MODEL_LINE = /^(?:(?:fe)?male\s+)?model\b/i;
+
 /** One Shopify product (either public shape) → one concept product. */
 export function normalize(raw, ctx = {}) {
   const from = shape(raw);
@@ -210,7 +229,7 @@ export function normalize(raw, ctx = {}) {
   const matLine = items.find((l) => /\d{1,3}\s*%/.test(l)) ?? paras.find((l) => /\d{1,3}\s*%/.test(l));
   const material = matLine ? cleanMaterial(matLine) : null;
   const colour = colourOf(name);
-  const model = [...items, ...paras].find((l) => /^model\b/i.test(l)) ?? null;
+  const model = [...items, ...paras].find((l) => MODEL_LINE.test(l)) ?? null;
   const fit = [...items, ...paras].map((l) => l.match(/\b((?:wide leg )?(?:relaxed|regular|slim|oversized|loose|classic|boxy) fit)\b/i)?.[1]).find(Boolean) ?? null;
   const care = [...items, ...paras].find((l) => /\b(wash|tumble|iron|dry clean|rinse)\b/i.test(l) && l.length < 160) ?? null;
   // care and fit are shown in their own sections; a bullet that only repeats them is dropped
@@ -218,7 +237,7 @@ export function normalize(raw, ctx = {}) {
   // a bare colour line ("Black") repeats the title; construction words keep short lines in
   const colourOnly = (l) => /^[A-Za-z\- ]{1,14}$/.test(l) && !/fit|lined|pocket|waist|cord|zip|button|collar/i.test(l);
   const details = items
-    .filter((l) => l !== matLine && l.length < 140 && !/^(model|size tip)/i.test(l) && !colourOnly(l) && !repeats(l))
+    .filter((l) => l !== matLine && l.length < 140 && !MODEL_LINE.test(l) && !/^size tip/i.test(l) && !colourOnly(l) && !repeats(l))
     .map((l) => l.replace(/\s*\.$/, ''))
     .slice(0, 6);
   const imgs = (raw.images ?? []).slice(0, 8).map((im) => {
@@ -252,6 +271,65 @@ export function normalize(raw, ctx = {}) {
     published: (raw.published_at ?? '').slice(0, 10) || null,
     images: imgs,
   };
+}
+
+/* ── checks ────────────────────────────────────────────────────────────────── */
+
+/**
+ * Shopify answers a missing or renamed collection with 200 {"products":[]}, and an origin without the
+ * storefront endpoints with 404, so a broken read looks like an empty assortment. `errors` abort the
+ * sync before anything is written; `warnings` are printed loudly.
+ */
+export function sanity({ published, members, cdn }) {
+  const errors = [];
+  const warnings = [];
+  if (!published) errors.push('/products.json returned 0 products');
+  const depts = new Set(Object.values(DEPARTMENTS));
+  for (const [dept, c] of Object.entries(DEPARTMENTS)) if (!members[c]?.length) errors.push(`department collection ${c} (${dept}) has 0 products — renamed or removed on KAI?`);
+  if (!cdn) errors.push('no shared cdn.shopify.com image prefix could be derived');
+  const roles = [
+    ...Object.entries(GROUPS).flatMap(([g, cols]) => cols.map((c) => [c, `group ${g}`])),
+    ...Object.entries(EDITS).flatMap(([e, cols]) => cols.map((c) => [c, `edit ${e}`])),
+    ...RANKED.map((c) => [c, 'ranked (Best sellers)']),
+  ];
+  for (const [c, role] of roles) if (!depts.has(c) && !members[c]?.length) warnings.push(`${role} collection ${c} has 0 products — renamed or emptied on KAI?`);
+  return { errors, warnings };
+}
+
+/* ── descriptions only ─────────────────────────────────────────────────────── */
+
+/** The fields `normalize` derives from KAI's description. `fabric` comes from the title. */
+export const DESCRIPTION_FIELDS = ['material', 'details', 'fit', 'model', 'care'];
+
+/**
+ * Re-derives only the description fields of the products already in `catalog` from fresh storefront
+ * payloads (`raws`, either public shape). Returns a new catalog in which everything else — values, key
+ * order and product order — is untouched, with `descriptions` recorded in the head. Throws when the
+ * read is empty or matches none of the catalog's products.
+ */
+export function refreshDescriptions(catalog, raws, { checkedAt, method = 'storefront' } = {}) {
+  const byHandle = new Map((raws ?? []).filter((r) => r?.handle).map((r) => [r.handle, r]));
+  if (!byHandle.size) throw new Error('the storefront returned no products');
+  const changed = [];
+  const notFound = [];
+  const diffs = {};
+  const products = catalog.products.map((p) => {
+    const raw = byHandle.get(p.handle);
+    if (!raw) {
+      notFound.push(p.handle);
+      return p;
+    }
+    const n = normalize(raw);
+    const fields = DESCRIPTION_FIELDS.filter((k) => JSON.stringify(p[k]) !== JSON.stringify(n[k]));
+    if (!fields.length) return p;
+    changed.push(p.handle);
+    diffs[p.handle] = Object.fromEntries(fields.map((k) => [k, { from: p[k], to: n[k] }]));
+    const next = { ...p };
+    for (const k of fields) next[k] = n[k];
+    return next;
+  });
+  if (notFound.length === catalog.products.length) throw new Error(`none of the catalog’s ${catalog.products.length} products is on the storefront`);
+  return { catalog: { ...catalog, products, descriptions: { checkedAt, method, changed, notFound } }, changed, notFound, diffs };
 }
 
 /* ── network ───────────────────────────────────────────────────────────────── */
@@ -289,8 +367,34 @@ async function mapLimit(items, n, fn) {
 
 /* ── main ──────────────────────────────────────────────────────────────────── */
 
+async function descriptionsOnly(fx) {
+  const target = fx ? resolve(FIXTURE_OUT, 'catalog.live.json') : CATALOG;
+  const catalog = readCatalog();
+  let all;
+  try {
+    all = fx ? fx('products.json').products : await paged('/products.json');
+  } catch (e) {
+    console.error(`[sync] ${ORIGIN} is not reachable from this machine (${e.cause?.code ?? e.message}). Nothing written.`);
+    process.exit(2);
+  }
+  console.log(`[sync] descriptions only: ${all.length} published products on ${ORIGIN}`);
+  let res;
+  try {
+    res = refreshDescriptions(catalog, all, { checkedAt: new Date().toISOString().slice(0, 10), method: fx ? 'fixture' : 'storefront' });
+  } catch (e) {
+    console.error(`[sync] ${e.message}. Nothing written.`);
+    process.exit(2);
+  }
+  for (const [h, d] of Object.entries(res.diffs))
+    console.log(`  ${h}\n` + Object.entries(d).map(([k, { from, to }]) => `    ${k}: ${JSON.stringify(from)} → ${JSON.stringify(to)}`).join('\n'));
+  if (res.notFound.length) console.warn(`[sync] ⚠ ${res.notFound.length} catalog products are not on the storefront (kept unchanged): ${res.notFound.join(', ')}`);
+  writeCatalog(res.catalog, target);
+  console.log(`[sync] ✓ descriptions re-read: ${res.changed.length} of ${catalog.products.length} products changed → ${target.replace(ROOT + '/', '')}`);
+}
+
 async function main() {
   const fx = FIXTURE ? (f) => JSON.parse(readFileSync(resolve(FIXTURE, f), 'utf8')) : null;
+  if (DESCRIPTIONS_ONLY) return descriptionsOnly(fx);
   let all;
   try {
     all = fx ? fx('products.json').products : await paged('/products.json');
@@ -326,6 +430,17 @@ async function main() {
     });
   }
 
+  // Image paths are stored relative to the store's CDN folder (one shared prefix) to keep the file small.
+  const prefixes = products.flatMap((p) => p.images.map((im) => im.src.match(/^https:\/\/cdn\.shopify\.com\/s\/files\/\d+\/\d+\/\d+\//)?.[0])).filter(Boolean);
+  const cdn = Object.entries(prefixes.reduce((t, x) => ((t[x] = (t[x] ?? 0) + 1), t), {})).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+
+  const { errors, warnings } = sanity({ published: all.length, members, cdn });
+  for (const w of warnings) console.warn(`[sync] ⚠ WARNING: ${w}`);
+  if (errors.length) {
+    console.error(`[sync] this read looks broken, refusing to replace the catalog:\n  ${errors.join('\n  ')}\nNothing written.`);
+    process.exit(3);
+  }
+
   let imageCheck = null;
   if (CHECK_IMAGES && !fx) {
     const res = await mapLimit(products, 8, async (p) => {
@@ -343,18 +458,17 @@ async function main() {
     console.log(`[sync] lead images resolving: ${imageCheck.ok}/${imageCheck.checked}`);
   }
 
-  // Store image paths relative to the store's CDN folder (one shared prefix) to keep the file small.
-  const prefixes = products.flatMap((p) => p.images.map((im) => im.src.match(/^https:\/\/cdn\.shopify\.com\/s\/files\/\d+\/\d+\/\d+\//)?.[0])).filter(Boolean);
-  const cdn = Object.entries(prefixes.reduce((t, x) => ((t[x] = (t[x] ?? 0) + 1), t), {})).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
   for (const p of products) for (const im of p.images) if (cdn && im.src.startsWith(cdn)) im.src = im.src.slice(cdn.length);
 
   const today = new Date().toISOString().slice(0, 10);
   const out = {
     checkedAt: today,
     origin: ORIGIN,
-    method: 'storefront',
+    method: fx ? 'fixture' : 'storefront',
     cdn,
-    note: 'Read directly from KAI’s public Shopify storefront endpoints. Images are references to KAI’s CDN and are not stored in this repository. Prices are EGP as listed on the checked date.',
+    note: fx
+      ? `Built from fixture files (${FIXTURE}), NOT a read of KAI’s live storefront. For testing the sync only.`
+      : 'Read directly from KAI’s public Shopify storefront endpoints. Images are references to KAI’s CDN and are not stored in this repository. Prices are EGP as listed on the checked date.',
     collections: { departments: DEPARTMENTS, groups: GROUPS, edits: EDITS, ranked: RANKED },
     counts: {
       published: all.length,
@@ -368,12 +482,20 @@ async function main() {
     products,
   };
   if (BACKDROPS && !fx) {
-    // Chromium reads pixels; a sync without a browser still succeeds and keeps the cover crop everywhere
-    const { backdrops } = await import('./photo-backdrops.mjs');
-    out.backdrops = await backdrops(out).catch((e) => (console.warn('[sync] backdrops skipped:', e.message), null));
+    // Chromium reads pixels. A photograph it cannot read keeps the backdrop the previous catalog recorded for
+    // that same file; a sync without a browser still succeeds and says so in the summary (`failed`).
+    const { backdrops, carryBackdrops, tally } = await import('./photo-backdrops.mjs');
+    try {
+      carryBackdrops(out, readCatalog());
+    } catch {}
+    out.backdrops = await backdrops(out).catch((e) => {
+      console.warn(`[sync] ⚠ backdrops not read (${e.message}); photographs keep their previous backdrop`);
+      return tally(out, tally(out).square);
+    });
   }
-  writeCatalog(out);
-  console.log(`[sync] ✓ ${products.length} products (${out.counts.inStock} in stock, ${out.counts.soldOut} sold out) → src/data/catalog.live.json`);
+  const target = fx ? resolve(FIXTURE_OUT, 'catalog.live.json') : CATALOG;
+  writeCatalog(out, target);
+  console.log(`[sync] ✓ ${products.length} products (${out.counts.inStock} in stock, ${out.counts.soldOut} sold out) → ${target.replace(ROOT + '/', '')}`);
 
   // Reconcile the earlier search-index snapshot against the live store.
   const snapPath = resolve(ROOT, 'research/search-index-snapshot.json');
@@ -398,16 +520,17 @@ async function main() {
       };
     });
     const tally = rows.reduce((t, r) => ((t[r.status] = (t[r.status] ?? 0) + 1), t), {});
-    mkdirSync(resolve(ROOT, 'research'), { recursive: true });
+    const file = resolve(fx ? FIXTURE_OUT : resolve(ROOT, 'research'), 'catalog-reconciliation.json');
+    mkdirSync(resolve(file, '..'), { recursive: true });
     writeFileSync(
-      resolve(ROOT, 'research/catalog-reconciliation.json'),
-      JSON.stringify({ checkedAt: today, origin: ORIGIN, snapshotCheckedAt: snap.snapshot?.checkedAt, tally, rows }, null, 1) + '\n',
+      file,
+      JSON.stringify({ checkedAt: today, origin: ORIGIN, ...(fx ? { method: 'fixture' } : {}), snapshotCheckedAt: snap.snapshot?.checkedAt, tally, rows }, null, 1) + '\n',
     );
-    console.log(`[sync] search-index snapshot reconciled: ${JSON.stringify(tally)} → research/catalog-reconciliation.json`);
+    console.log(`[sync] search-index snapshot reconciled: ${JSON.stringify(tally)} → ${file.replace(ROOT + '/', '')}`);
   }
 }
 
-const isMain = import.meta.url === `file://${process.argv[1]}`;
+const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMain) {
   const proxied = process.env.HTTPS_PROXY || process.env.https_proxy;
   if (proxied && !process.env.NODE_USE_ENV_PROXY && !FIXTURE) {

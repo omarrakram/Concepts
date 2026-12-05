@@ -18,8 +18,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 42%;
-  background: linear-gradient(0deg, rgba(16, 44, 54, 0.55), rgba(16, 44, 54, 0));
+  height: 48%;
+  background: linear-gradient(0deg, rgba(16, 44, 54, 0.6), rgba(16, 44, 54, 0.3) 45%, rgba(16, 44, 54, 0));
   pointer-events: none;
   z-index: 1;
 }
@@ -59,9 +59,19 @@
 }
 .hero__kick {
   display: flex;
-  gap: 12px;
+  gap: 8px 12px;
   align-items: center;
-  opacity: 0.92;
+  white-space: nowrap;
+  text-shadow: 0 1px 3px rgba(10, 30, 40, 0.5), 0 0 18px rgba(10, 30, 40, 0.55);
+}
+/* the pill sits on pale sunlit water: give it its own deep, frosted ground */
+.hero__kick .concept-tag {
+  opacity: 1;
+  text-shadow: none;
+  background: rgba(16, 44, 54, 0.38);
+  border-color: rgba(255, 253, 247, 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .hero__line {
   font-size: clamp(54px, 8.4vw, 148px);
@@ -245,22 +255,52 @@
   align-items: center;
   color: var(--ivory);
 }
-.horizon__head .kicker {
+/* number, line, label and pill all take the head's ink, so they always change together */
+.horizon__head .kicker,
+.horizon__head .kicker__n {
   color: inherit;
 }
 .horizon__head {
-  transition: color 0.6s;
+  transition: color 0.35s, text-shadow 0.35s;
+  text-shadow: 0 1px 12px rgba(10, 30, 40, 0.45);
+}
+.horizon__head .concept-tag {
+  opacity: 0.92;
 }
 .horizon[data-tone='dark'] .horizon__head {
   color: var(--deep);
-}
-.horizon[data-tone='dark'] .horizon__head .kicker__n {
-  color: var(--deep);
+  text-shadow: 0 1px 12px rgba(255, 253, 247, 0.55);
 }
 .hz-stage {
   position: absolute;
   inset: 0;
   color: var(--ivory);
+}
+/* a soft scrim under the time rail: light on the bright morning water, deep once the light goes */
+.hz-stage::before,
+.hz-stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+.hz-stage::before {
+  background: linear-gradient(0deg, rgba(255, 253, 247, 0.5), rgba(255, 253, 247, 0));
+  opacity: 0;
+}
+.hz-stage::after {
+  background: linear-gradient(0deg, rgba(12, 32, 42, 0.5), rgba(12, 32, 42, 0));
+}
+.hz-stage--dark::before {
+  opacity: 1;
+}
+.hz-stage--dark::after {
+  opacity: 0;
 }
 .hz-sea {
   position: absolute;
@@ -396,8 +436,13 @@
   text-transform: uppercase;
 }
 .hz-rail__ticks span {
-  opacity: 0.55;
+  opacity: 0.72;
   transition: opacity 0.4s;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(10, 30, 40, 0.45);
+}
+.hz-stage--dark .hz-rail__ticks span {
+  text-shadow: 0 0 8px rgba(255, 253, 247, 0.7);
 }
 .hz-rail__ticks span:last-child {
   text-align: right;
@@ -593,6 +638,8 @@
   gap: 16px;
 }
 .dept__foot .serif {
+  flex: 1 1 0;
+  min-width: 0;
   font-size: 16px;
   max-width: 32ch;
   opacity: 0;
@@ -604,6 +651,7 @@
   transform: none;
 }
 .dept__cta {
+  flex: none;
   display: inline-flex;
   gap: 10px;
   align-items: center;
@@ -653,8 +701,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 38%;
-  background: linear-gradient(0deg, rgba(14, 38, 47, 0.5), rgba(14, 38, 47, 0));
+  height: 44%;
+  background: linear-gradient(0deg, rgba(14, 38, 47, 0.62), rgba(14, 38, 47, 0.28) 45%, rgba(14, 38, 47, 0));
   pointer-events: none;
 }
 .atlas__overlay {
@@ -687,9 +735,10 @@
   display: grid;
   gap: 4px;
   padding: 14px 16px;
-  border-top: 1px solid rgba(255, 253, 247, 0.45);
+  border-top: 1px solid rgba(255, 253, 247, 0.55);
   color: var(--ivory);
-  opacity: 0.7;
+  opacity: 0.88;
+  text-shadow: 0 1px 2px rgba(10, 25, 32, 0.3), 0 1px 14px rgba(10, 25, 32, 0.5);
   transition: opacity 0.4s, background 0.4s, border-color 0.4s;
 }
 .atlas__stop .serif {
@@ -1174,7 +1223,11 @@
   flex-wrap: wrap;
 }
 .finale__ctas .btn--ghost {
+  --b: rgba(14, 34, 44, 0.5);
   color: var(--ivory);
+  border-color: rgba(255, 253, 247, 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 /* ================= Responsive ================= */
@@ -1216,6 +1269,48 @@
     grid-row: auto;
   }
 }
+/* tablets: the chapter text keeps its own column and the two cards shrink so the two never meet */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .dept__word {
+    bottom: 112px;
+  }
+  .dept__foot .serif {
+    font-size: 15px;
+  }
+  .hz-ch__text {
+    max-width: min(44vw, 420px);
+  }
+  .hz-ch__title {
+    font-size: clamp(52px, 7.6vw, 84px);
+  }
+  .hz-ch__line {
+    font-size: 18px;
+  }
+  .hz-ch__cards {
+    right: var(--gutter);
+    gap: 14px;
+  }
+  .hz-card {
+    width: 19vw;
+  }
+  .hz-card--b {
+    width: 16vw;
+  }
+  .hz-card__cap {
+    font-size: 14px;
+    padding: 10px 12px 12px;
+  }
+  .hz-rail__ticks {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  /* five full labels don't fit: only the current chapter keeps its name */
+  .hz-rail__ticks span:not(.is-on) .hz-rail__t {
+    display: none;
+  }
+}
 @media (max-width: 760px) {
   .hero {
     min-height: 560px;
@@ -1232,6 +1327,9 @@
   }
   .hero__line {
     font-size: clamp(46px, 13.6vw, 72px);
+  }
+  .hero__kick {
+    flex-wrap: wrap;
   }
   .hero__ctas .btn {
     min-height: 48px;
@@ -1293,20 +1391,19 @@
     font-size: 14px;
     padding: 10px 12px 12px;
   }
+  /* phones: times only — the chapter's title is already the big heading above */
   .hz-rail__ticks {
-    font-size: 9px;
-    letter-spacing: 0.06em;
+    font-size: 10px;
+    letter-spacing: 0.08em;
   }
-  .hz-rail__ticks span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .hz-rail__t {
+    display: none;
   }
-  .hz-rail__ticks span:not(.is-on) {
-    color: transparent;
+  .hz-rail__ticks b {
+    margin-right: 0;
   }
   .hz-rail__ticks span:not(.is-on) b {
-    color: var(--ivory);
+    font-weight: 500;
   }
   .hz-ch__links .btn {
     min-height: 44px;
@@ -1436,15 +1533,41 @@
   .slot__name {
     font-size: 17px;
   }
+  /* one compact sticky row: look and total on the left, two buttons on the right, with an edge above */
   .build__sum {
     position: sticky;
     bottom: 0;
-    background: #ebe3d6;
-    padding: 14px 0;
+    z-index: 2;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin: 0 calc(var(--gutter) * -1);
+    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    background: rgba(235, 227, 214, 0.97);
+    border-top: 1px solid var(--line-strong);
+    box-shadow: 0 -18px 28px -22px rgba(23, 56, 67, 0.45);
+  }
+  .build__sum > :first-child {
+    min-width: 0;
+    line-height: 1.25;
+  }
+  .build__sum .label-sm {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+  }
+  .build__total {
+    font-size: 22px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .build__acts {
+    flex: none;
+    gap: 6px;
   }
   .build__acts .btn {
-    min-height: 46px;
-    padding: 0 18px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 10px;
+    letter-spacing: 0.12em;
   }
   .finale__copy {
     padding-bottom: 36px;

@@ -30,9 +30,16 @@ const products = live.products.map((p) => ({
   details: p.details,
   fit: p.fit,
   care: p.care,
-  photographs: { count: p.images.length, lead: abs(p.images[0].src) },
+  photographs: { count: p.images.length, lead: p.images.length ? abs(p.images[0].src) : null },
   compositionStated: !!p.material,
 }));
+/** what the sync's HEAD check actually established about the lead images */
+const leadCheck = (c) => {
+  if (!c) return 'lead images not checked';
+  const bad = c.checked - c.ok;
+  if (!bad) return `all ${c.checked} lead images checked to resolve`;
+  return `${bad} of ${c.checked} lead images not resolving: ${c.failed.map((f) => `${f.handle} (${f.status})`).join(', ')}`;
+};
 const verification = {
   method: 'direct — KAI’s public Shopify storefront endpoints (products.json, collections/<handle>/products.json)',
   checkedAt: live.checkedAt,
@@ -41,7 +48,7 @@ const verification = {
   price: 'verified on the snapshot date — not live',
   sizes: 'verified per variant, with availability on the snapshot date; labels whitespace-normalised',
   composition: 'verified from the product description where KAI states one (compositionStated)',
-  photography: 'KAI’s own, referenced from KAI’s CDN; every lead image checked to resolve',
+  photography: `KAI’s own, referenced from KAI’s CDN; ${leadCheck(live.imageCheck)}`,
   usageRestrictions: 'Factual product data cited for an unofficial concept. Photographs are KAI’s; referenced by URL, not stored in this repository.',
 };
 

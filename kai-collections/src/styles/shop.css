@@ -138,6 +138,40 @@
   align-items: center;
   gap: 10px;
 }
+.card__body {
+  container-type: inline-size;
+}
+/* Narrow cards: every card's price reads the same way —
+   was / now on the first line, the discount and the stock note on the second. */
+@container (max-width: 280px) {
+  .card__row {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 3px 8px;
+  }
+  .card__row .price {
+    display: contents;
+  }
+  .card__row .price > s {
+    order: 1;
+  }
+  .card__row .price > span:not(.price__off) {
+    order: 2;
+  }
+  .card__row:has(.price__off, .card__few)::after {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+    height: 0;
+  }
+  .card__row .price__off {
+    order: 4;
+  }
+  .card__row .card__few {
+    order: 5;
+  }
+}
 
 .card--lg .card__name {
   font-size: clamp(24px, 2.4vw, 34px);

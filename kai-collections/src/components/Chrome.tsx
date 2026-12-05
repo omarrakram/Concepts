@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router';
-import { PRODUCTS, SHOP_VIEWS, SNAPSHOT } from '../data/catalog';
+import { PRODUCTS, SETS, SHOP_VIEWS, SNAPSHOT } from '../data/catalog';
 import { SOURCES } from '../data/brand';
 import { ui, usePanel, useShop } from '../state/store';
 import { useFocusTrap, useLockScroll, useEscape } from '../lib/hooks';
@@ -178,7 +178,7 @@ export function MobileMenu() {
     ['Swim', '/shop/swimwear', count('swimwear')],
     ['Linen', '/shop/linen', count('linen')],
     ['Resort', '/shop/resort', count('resort')],
-    ['Matching sets', '/shop/sets', 0],
+    ['Matching sets', '/shop/sets', SETS.length],
     ['New arrivals', '/shop/new-arrivals', count('new-arrivals')],
     ['Sale', '/shop/sale', count('sale')],
   ];

@@ -9,10 +9,13 @@
  *
  * Nothing here is a mock-up: every plate is a screenshot of the built site.
  * Plates show KAI's photography, so public/film/plates is git-ignored.
+ *
+ * The manifest (which render.mjs reuses) is written only when every plate came out
+ * clean: no page error and no photograph that failed to load on the network.
  */
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { launch, SETTLE_CSS, HIDE_NAV_CSS } from './lib/browser.mjs';
+import { launch, watchImages, SETTLE_CSS, HIDE_NAV_CSS } from './lib/browser.mjs';
 import { ROOT, arg, startServer } from './lib/server.mjs';
 
 const W = 432;
@@ -21,6 +24,7 @@ const DPR = 2.5;
 const OUT = resolve(ROOT, 'public/film/plates');
 // the product the commerce scene shops (single source of truth: src/showcase/film.ts)
 const FILM_PRODUCT = readFileSync(resolve(ROOT, 'src/showcase/film.ts'), 'utf8').match(/FILM_PRODUCT = '([^']+)'/)[1];
+// clears the previous plates and their manifest: a run that fails leaves no manifest behind
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 writeFileSync(resolve(OUT, '.gitkeep'), '');
@@ -32,6 +36,8 @@ const page = await ctx.newPage();
 page.setDefaultTimeout(45000); // fail loudly instead of waiting forever on a blocked click
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
+// the site swaps a photograph that fails for a sketch, so the DOM check in settle() can't see it
+const failedImages = watchImages(page);
 
 const manifest = { w: W, h: H, dpr: DPR, capturedAt: new Date().toISOString(), plates: {}, taps: {} };
 
@@ -167,11 +173,12 @@ await page.waitForTimeout(1200);
 await settle();
 manifest.plates.pdpBag = await shot('pdp-bag');
 
-writeFileSync(resolve(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
 await browser.close();
 server.stop();
+if (failedImages.length) errors.push(`${failedImages.length} photographs failed to load:\n  ` + failedImages.join('\n  '));
 if (errors.length) {
-  console.error('[plates] page errors:\n' + errors.join('\n'));
+  console.error('[plates] page errors:\n' + errors.join('\n') + '\n[plates] no manifest written');
   process.exit(1);
 }
+writeFileSync(resolve(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2));
 console.log(`[plates] ✓ ${Object.keys(manifest.plates).length} plate groups → public/film/plates`);

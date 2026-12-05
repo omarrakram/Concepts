@@ -12,10 +12,15 @@
  * that renders the film. A text record (URLs, times, viewports, titles, HTTP
  * status — no images) is written to research/before-capture.json.
  *
+ * Every page must load and answer HTTP 200. Each pass shoots into .cache/before/<pass>
+ * (git-ignored) and replaces its published folder only when all of its pages succeeded,
+ * so a failed run never leaves a 404 page, a blank page or a half-replaced set behind.
+ * A failed desktop pass (review only) keeps the phone captures; the run then exits 1.
+ *
  * When the site is unreachable this script exits 2 and the film falls back to
  * its plainly labelled text view.
  */
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { launch } from './lib/browser.mjs';
 import { ROOT, arg } from './lib/server.mjs';
@@ -23,6 +28,8 @@ import { ROOT, arg } from './lib/server.mjs';
 const ORIGIN = String(arg('origin', 'https://kaicollections.com')).replace(/\/$/, '');
 const FILM = resolve(ROOT, 'public/film/before');
 const DESK = resolve(ROOT, 'output/before');
+const STAGE = resolve(ROOT, '.cache/before');
+const RECORD = resolve(ROOT, 'research/before-capture.json');
 const W = 432;
 const H = 768;
 const PAGES = [
@@ -43,11 +50,13 @@ try {
 }
 await probe.close();
 
-for (const dir of [FILM, DESK]) {
-  rmSync(dir, { recursive: true, force: true });
-  mkdirSync(dir, { recursive: true });
+/** KAI's page itself, or an error: a failed navigation or a non-200 answer is never filmed as the live site */
+async function load(page, url) {
+  const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  if (!res) throw new Error(`${url}: no response`);
+  if (res.status() !== 200) throw new Error(`${url}: HTTP ${res.status()}`);
+  return res;
 }
-writeFileSync(resolve(FILM, '.gitkeep'), '');
 
 async function dismiss(page) {
   await page.keyboard.press('Escape').catch(() => {});
@@ -75,16 +84,36 @@ async function settle(page) {
   await page.waitForTimeout(600);
 }
 
+/** Shoots one pass into its staging folder; resolves to its record, or null when any page failed. */
+async function pass(name, shoot) {
+  const dir = resolve(STAGE, name);
+  rmSync(dir, { recursive: true, force: true });
+  mkdirSync(dir, { recursive: true });
+  try {
+    return { dir, ...(await shoot(dir)) };
+  } catch (e) {
+    console.error(`[before] ✗ ${name} pass failed, its previous captures are kept: ${e.message}`);
+    rmSync(dir, { recursive: true, force: true });
+    return null;
+  }
+}
+/** replaces a published folder with a finished staging folder */
+function publish(from, to) {
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(resolve(to, '..'), { recursive: true });
+  renameSync(from, to);
+}
+
 const capturedAt = new Date().toISOString();
-const film = { origin: ORIGIN, capturedAt, w: W, h: H, dpr: 2.5, pages: {} };
-const record = { origin: ORIGIN, capturedAt, note: 'Live captures of kaicollections.com. Images are kept local (git-ignored); this file records what was captured.', phone: {}, desktop: {} };
 
 // ---- phone: the film's BEFORE plates ----
-{
+const phone = await pass('phone', async (dir) => {
+  const film = { origin: ORIGIN, capturedAt, w: W, h: H, dpr: 2.5, pages: {} };
+  const record = {};
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2.5, isMobile: true, hasTouch: true, locale: 'en-US' });
   const page = await ctx.newPage();
   for (const p of PAGES) {
-    const res = await page.goto(ORIGIN + p.path, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
+    const res = await load(page, ORIGIN + p.path);
     await page.waitForTimeout(2500);
     await dismiss(page);
     // scroll through so KAI's lazy images load, then one tall capture: the sticky header appears once,
@@ -98,25 +127,32 @@ const record = { origin: ORIGIN, capturedAt, note: 'Live captures of kaicollecti
     await settle(page);
     const file = `${p.key}.jpg`;
     const height = Math.min(p.screens * H, await page.evaluate(() => document.documentElement.scrollHeight));
-    await page.screenshot({ path: resolve(FILM, file), type: 'jpeg', quality: 88, fullPage: true, clip: { x: 0, y: 0, width: W, height } });
+    await page.screenshot({ path: resolve(dir, file), type: 'jpeg', quality: 88, fullPage: true, clip: { x: 0, y: 0, width: W, height } });
     const shots = [`/film/before/${file}`];
     console.log('[before] phone', file, height + 'px');
     film.pages[p.key] = { url: ORIGIN + p.path, shots, height };
-    record.phone[p.key] = { url: ORIGIN + p.path, status: res?.status() ?? null, title: await page.title(), viewport: `${W}×${H} @2.5`, files: shots.map((s) => s.split('/').pop()) };
+    record[p.key] = { url: ORIGIN + p.path, status: res.status(), title: await page.title(), viewport: `${W}×${H} @2.5`, files: shots.map((s) => s.split('/').pop()) };
   }
   await ctx.close();
+  return { film, record };
+});
+if (phone) {
+  publish(phone.dir, FILM);
+  writeFileSync(resolve(FILM, '.gitkeep'), '');
+  writeFileSync(resolve(FILM, 'manifest.json'), JSON.stringify(phone.film, null, 2));
 }
 
 // ---- desktop: first screen + long page (Chromium caps one screenshot at 16,384 px) ----
-{
+const desktop = await pass('desktop', async (dir) => {
+  const record = {};
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'en-US' });
   const page = await ctx.newPage();
   for (const p of PAGES) {
-    const res = await page.goto(ORIGIN + p.path, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
+    const res = await load(page, ORIGIN + p.path);
     await page.waitForTimeout(2500);
     await dismiss(page);
     await settle(page);
-    await page.screenshot({ path: resolve(DESK, `desktop-${p.key}.jpg`), type: 'jpeg', quality: 86 });
+    await page.screenshot({ path: resolve(dir, `desktop-${p.key}.jpg`), type: 'jpeg', quality: 86 });
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y < height; y += 800) {
       await page.evaluate((yy) => window.scrollTo({ top: yy, behavior: 'instant' }), y);
@@ -125,10 +161,10 @@ const record = { origin: ORIGIN, capturedAt, note: 'Live captures of kaicollecti
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await settle(page);
     const clip = Math.min(height, 16000);
-    await page.screenshot({ path: resolve(DESK, `desktop-${p.key}-long.jpg`), type: 'jpeg', quality: 80, fullPage: true, clip: { x: 0, y: 0, width: 1440, height: clip } });
-    record.desktop[p.key] = {
+    await page.screenshot({ path: resolve(dir, `desktop-${p.key}-long.jpg`), type: 'jpeg', quality: 80, fullPage: true, clip: { x: 0, y: 0, width: 1440, height: clip } });
+    record[p.key] = {
       url: ORIGIN + p.path,
-      status: res?.status() ?? null,
+      status: res.status(),
       title: await page.title(),
       viewport: '1440×900 @1',
       pageHeight: height,
@@ -137,9 +173,26 @@ const record = { origin: ORIGIN, capturedAt, note: 'Live captures of kaicollecti
     console.log('[before] desktop', p.key, height + 'px');
   }
   await ctx.close();
-}
-
-writeFileSync(resolve(FILM, 'manifest.json'), JSON.stringify(film, null, 2));
-writeFileSync(resolve(ROOT, 'research/before-capture.json'), JSON.stringify(record, null, 2) + '\n');
+  return { record };
+});
+if (desktop) publish(desktop.dir, DESK);
 await browser.close();
+
+// the text record: passes that succeeded now, the other pass as it was last captured
+if (phone || desktop) {
+  const prev = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')) : {};
+  const record = {
+    origin: ORIGIN,
+    capturedAt: phone ? capturedAt : prev.capturedAt ?? null,
+    desktopCapturedAt: desktop ? capturedAt : prev.desktopCapturedAt ?? prev.capturedAt ?? null,
+    note: 'Live captures of kaicollections.com. Images are kept local (git-ignored); this file records what was captured.',
+    phone: phone ? phone.record : prev.phone ?? {},
+    desktop: desktop ? desktop.record : prev.desktop ?? {},
+  };
+  writeFileSync(RECORD, JSON.stringify(record, null, 2) + '\n');
+}
+if (!phone || !desktop) {
+  console.error(`[before] ✗ ${[!phone && 'phone', !desktop && 'desktop'].filter(Boolean).join(' and ')} pass failed (above); ${phone ? 'the phone captures were published' : 'the film keeps its previous BEFORE captures'}.`);
+  process.exit(1);
+}
 console.log('[before] ✓ live captures →', FILM, 'and', DESK, '· record → research/before-capture.json');

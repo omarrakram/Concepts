@@ -226,18 +226,25 @@
   transform: scale(1.12);
 }
 .door__tide {
-  background: linear-gradient(180deg, rgba(10, 25, 32, 0) 30%, rgba(10, 25, 32, 0.58) 100%);
+  background: linear-gradient(180deg, rgba(10, 25, 32, 0) 25%, rgba(10, 25, 32, 0.38) 62%, rgba(10, 25, 32, 0.74) 100%);
   opacity: 1;
   transform: translateY(30%);
 }
+/* the waterline: a faint, feathered line rather than a hard rule through faces; it firms up as the tide rises */
 .door__tide::before {
-  background: rgba(255, 253, 247, 0.75);
+  background: linear-gradient(90deg, rgba(255, 253, 247, 0), rgba(255, 253, 247, 0.32) 30%, rgba(255, 253, 247, 0.32) 70%, rgba(255, 253, 247, 0));
+  transition: opacity 1s var(--ease);
+  opacity: 0.6;
+}
+.door:hover .door__tide::before,
+.door:focus-visible .door__tide::before {
+  opacity: 1;
 }
 .door__word {
   background: none;
   color: var(--ivory);
   padding: 0;
-  text-shadow: 0 2px 30px rgba(10, 25, 32, 0.35);
+  text-shadow: 0 1px 2px rgba(10, 25, 32, 0.4), 0 2px 26px rgba(10, 25, 32, 0.6);
 }
 .door__line {
   background: rgba(255, 253, 247, 0.92);
@@ -279,7 +286,7 @@
   background: linear-gradient(180deg, rgba(10, 25, 32, 0.28) 0%, rgba(10, 25, 32, 0) 30%, rgba(10, 25, 32, 0) 50%, rgba(10, 25, 32, 0.62) 100%);
 }
 .dept--photo .dept__hz {
-  opacity: 0.45;
+  opacity: 0.2;
 }
 .dept__word {
   text-shadow: 0 2px 40px rgba(10, 25, 32, 0.25);
@@ -360,6 +367,11 @@
   padding: 4px 9px;
   border-radius: 99px;
   font-size: 8.5px;
+  /* one line, never a two-line pill over a face */
+  max-width: calc(100% - 28px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .jr__products {
   display: grid;
@@ -496,7 +508,8 @@
 }
 
 @media (max-width: 760px) {
-  .nav__brand .logo {
+  .nav__brand .logo,
+  .sheet__top .logo {
     height: 30px;
   }
   /* on phones the card sits under the chapter text, on the waterline */
