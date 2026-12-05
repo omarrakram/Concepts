@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Photo } from '../components/Photo';
 import { Icon, Kicker } from '../components/ui';
-import { SOURCES, FACTS } from '../data/brand';
+import { FACTS, HOME_READ, SOURCES } from '../data/brand';
 import { campaign, MEDIA_ON } from '../data/media';
 import { STORES, type Store } from '../data/stores';
 
@@ -23,7 +23,7 @@ export function Stores() {
           Try it on <span className="italic">in person.</span>
         </h1>
         <p className="serif stores__lede">
-          “{FACTS.tryOn.text}” — KAI’s homepage. Flagships in Cairo, seasonal stores along the North Coast, a store in Soma Bay, and stockists from Sharm El Sheikh to
+          “{FACTS.tryOn.text}” — KAI’s SS26 homepage ({HOME_READ}). Flagships in Cairo, seasonal stores along the North Coast, a store in Soma Bay, and stockists from Sharm El Sheikh to
           Dubai.
         </p>
         <div className="chips" role="group" aria-label="Region">

@@ -60,7 +60,8 @@ export interface CampaignImage {
 }
 
 /**
- * Campaign and editorial photographs from kaicollections.com's homepage (checked 2026-10-15).
+ * Campaign and editorial photographs from kaicollections.com's SS26 homepage (checked 2026-10-15). KAI's homepage
+ * has since moved on to FW26 (2026-12-05); the files are still served from KAI's CDN.
  * When KAI also uses the same file on a product page, the concept links that product — and
  * only then (see `productFor` in catalog.ts).
  */
@@ -70,7 +71,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/IMG_2951.png?v=1776630115',
     w: 1800,
     h: 3000,
-    usedOn: 'Homepage · Swimwear banner',
+    usedOn: 'SS26 homepage · Swimwear banner',
     line: 'Effortless, elegant, worn all summer',
     alt: 'A woman in a black one piece lies back on the sand, eyes closed in the sun.',
   },
@@ -79,7 +80,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/IMG_3666.jpg?v=1780610849',
     w: 3119,
     h: 4679,
-    usedOn: 'Homepage · Linens banner',
+    usedOn: 'SS26 homepage · Linens banner',
     line: 'Lightweight, breathable, made for summer.',
     alt: 'A man in a white short-sleeve linen shirt stands against a woven curtain.',
   },
@@ -88,7 +89,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/bdb7ea9a7117416b444a429ed1e5c9a2.jpg?v=1767456789',
     w: 1448,
     h: 1920,
-    usedOn: 'Homepage · Last Chance banner',
+    usedOn: 'SS26 homepage · Last Chance banner',
     alt: 'A woman in a pale green one piece on a bright beach, beach umbrellas behind her.',
   },
   {
@@ -96,7 +97,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/KAI_WEBSITE_HEADER_DESIGNS_4acbd592-d175-4821-9ec6-6e1e294cee5b.jpg?v=1775677968',
     w: 2500,
     h: 1666,
-    usedOn: 'Homepage · hero, “Retreat — New Arrivals”',
+    usedOn: 'SS26 homepage · hero, “Retreat — New Arrivals”',
     alt: 'KAI’s Retreat banner: a man in a white tee and printed swim shorts beside a woman in a brown one piece, in front of a terracotta wall.',
   },
   {
@@ -104,7 +105,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC09277.jpg?v=1773890709',
     w: 1200,
     h: 1800,
-    usedOn: 'Homepage · Trending now · Linen',
+    usedOn: 'SS26 homepage · Trending now · Linen',
     alt: 'A man in a pale blue linen shirt by a peach wall and wooden shutters.',
   },
   {
@@ -112,7 +113,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC09085_b255652d-27f9-4e17-99d4-4d89911c9da9.jpg?v=1775760470',
     w: 1200,
     h: 1800,
-    usedOn: 'Homepage · Trending now · Sets',
+    usedOn: 'SS26 homepage · Trending now · Sets',
     alt: 'A woman in a pale linen top and shorts in a courtyard, carrying a green bag.',
   },
   {
@@ -120,7 +121,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/IMG_3505.jpg?v=1780608631',
     w: 3120,
     h: 4680,
-    usedOn: 'Homepage · Trending now · Knitwear',
+    usedOn: 'SS26 homepage · Trending now · Knitwear',
     alt: 'A man in a beige knitted button-up shirt by a beaded curtain.',
   },
   {
@@ -128,7 +129,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC08488_22e6f6cf-db2f-446d-bead-90976faa9c49.jpg?v=1773865801',
     w: 1200,
     h: 1800,
-    usedOn: 'Homepage · Trending now · Cover ups',
+    usedOn: 'SS26 homepage · Trending now · Cover ups',
     alt: 'A woman in a sage crochet poncho on terracotta steps.',
   },
   {
@@ -136,7 +137,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC09379.jpg?v=1773886949',
     w: 1079,
     h: 1619,
-    usedOn: 'Homepage · Shop women · Bestsellers',
+    usedOn: 'SS26 homepage · Shop women · Bestsellers',
     alt: 'A woman in a blue linen shirt and shorts on a staircase between pink walls.',
   },
   {
@@ -144,7 +145,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/IMG_0552.jpg?v=1773868290',
     w: 1200,
     h: 1800,
-    usedOn: 'Homepage · Shop women · Swimwear',
+    usedOn: 'SS26 homepage · Shop women · Swimwear',
     alt: 'A woman in an olive one piece in a garden of palms.',
   },
   {
@@ -152,7 +153,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC09533.jpg?v=1773884372',
     w: 1200,
     h: 1800,
-    usedOn: 'Homepage · Shop women · Tops',
+    usedOn: 'SS26 homepage · Shop women · Tops',
     alt: 'A woman in a black knitted top with a flower appliqué, carrying a straw bag.',
   },
   {
@@ -160,7 +161,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC08753.jpg?v=1773866346',
     w: 1200,
     h: 1800,
-    usedOn: 'Homepage · Shop women · Bottoms',
+    usedOn: 'SS26 homepage · Shop women · Bottoms',
     alt: 'An off-white crochet skirt over bare feet on a cobbled path.',
   },
   {
@@ -168,7 +169,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/IMG_3731_82dc6b8d-7e40-4802-8358-027ee8c35b67.jpg?v=1780608894',
     w: 3648,
     h: 5472,
-    usedOn: 'Homepage · Shop men',
+    usedOn: 'SS26 homepage · Shop men',
     alt: 'A man in a black shirt and shorts leaning against a white lattice wall.',
   },
   {
@@ -176,7 +177,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/DSC07568.jpg?v=1781470994',
     w: 643,
     h: 965,
-    usedOn: 'Homepage · Shop men · Swimwear',
+    usedOn: 'SS26 homepage · Shop men · Swimwear',
     alt: 'Pink swim shorts printed with polar bears, by the sea.',
   },
   {
@@ -184,7 +185,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/IMG_3521.jpg?v=1780609662',
     w: 2997,
     h: 4495,
-    usedOn: 'Homepage · Shop men · Shirts',
+    usedOn: 'SS26 homepage · Shop men · Shirts',
     alt: 'A man in a navy knitted T-shirt with a striped collar.',
   },
   {
@@ -192,7 +193,7 @@ export const CAMPAIGN: CampaignImage[] = [
     src: 'files/Screenshot_2026-06-08_at_3.34.33_PM.png?v=1780922080',
     w: 1120,
     h: 1306,
-    usedOn: 'Homepage · Visit us',
+    usedOn: 'SS26 homepage · Visit us',
     alt: 'A KAI store front: glass doors, the KAI logo above, linen and swimwear on rails inside.',
   },
 ];

@@ -28,6 +28,9 @@ export const KAI_CARE = [
   'Do Not Use Fabric Softeners',
 ] as const;
 
+/** KAI's SS26 homepage lines quoted by the concept were read on this date; KAI's homepage has since moved on to FW26. */
+export const HOME_READ = '2026-10-15';
+
 export interface Fact {
   text: string;
   source: keyof typeof SOURCES;

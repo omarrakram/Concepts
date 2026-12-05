@@ -30,6 +30,7 @@ import { MORE } from '../../src/pages/Lookbook';
 import { Price } from '../../src/components/ui';
 import { KEY, restore } from '../../src/state/store';
 import { STORES } from '../../src/data/stores';
+import { HOME_READ } from '../../src/data/brand';
 import { FILM_PRODUCT } from '../../src/showcase/film';
 
 const inStock = (s: string) => BY_SLUG.get(s)?.stock === 'in-stock';
@@ -289,5 +290,17 @@ describe('editorial content points at real, current products and photographs', (
     expect(STORES.filter((s) => s.region === 'Cairo' && s.type === 'Flagship').length).toBeGreaterThanOrEqual(5);
     expect(STORES.filter((s) => s.region === 'North Coast' && s.type === 'Seasonal').length).toBeGreaterThanOrEqual(5);
     expect(STORES.some((s) => s.type === 'Stockist')).toBe(true);
+  });
+
+  it('every UAE stockist says which of KAI’s pages names it', () => {
+    const uae = STORES.filter((s) => s.region === 'UAE');
+    expect(uae.length).toBeGreaterThanOrEqual(2);
+    for (const s of uae) expect(s.note, s.name).toMatch(/About Us|kaicollections\.ae/);
+  });
+
+  it('lines quoted from KAI’s homepage carry the date they were read (KAI’s homepage has since changed)', () => {
+    const fromHome = [...ENTRIES, ...MORE].filter((e) => e.quote?.source === 'home');
+    expect(fromHome.length).toBeGreaterThan(0);
+    for (const e of fromHome) expect(e.quote!.by, e.id).toContain(HOME_READ);
   });
 });

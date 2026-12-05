@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { ConceptTag, Kicker } from '../components/ui';
-import { FACTS } from '../data/brand';
+import { FACTS, HOME_READ } from '../data/brand';
 import { CAMPAIGN, MEDIA_ON } from '../data/media';
 import { LIGHTS, mixLight, seaStill } from '../gl/sea';
 import { ENTRIES, EntryFigure, EntryProducts, type Entry } from '../home/Journal';
@@ -16,7 +16,7 @@ export const MORE: Entry[] = [
     title: 'The last long swim',
     dek: 'One pieces in recycled polyester and spandex, double lined, with a silicone lining that keeps them in place — for the swim before the sun goes.',
     photo: { campaign: 'swim' },
-    quote: { text: FACTS.homeLine.text, source: 'home', by: 'KAI homepage, Swimwear', verbatim: true },
+    quote: { text: FACTS.homeLine.text, source: 'home', by: `KAI homepage, Swimwear · SS26, ${HOME_READ}`, verbatim: true },
     products: ['black-kaia-one-piece', 'olive-kaia-one-piece'],
   },
   {
@@ -66,12 +66,12 @@ function Spread({ e, i }: { e: Entry; i: number }) {
   );
 }
 
-/** Every campaign photograph used on KAI's homepage, with where KAI uses it. */
+/** Every campaign photograph KAI's SS26 homepage used (read on HOME_READ), with where it used it. */
 function Archive() {
   if (!MEDIA_ON) return null;
   return (
     <section className="lb-archive wrap" aria-labelledby="lb-arch" data-testid="lb-archive">
-      <Kicker>From KAI’s homepage</Kicker>
+      <Kicker>From KAI’s SS26 homepage</Kicker>
       <h2 id="lb-arch" className="display lb-archive__t">
         The season, <span className="italic">as KAI shot it.</span>
       </h2>
@@ -93,7 +93,7 @@ function Archive() {
           );
         })}
       </div>
-      <p className="label-sm muted lb-archive__note">Photographs © KAI Collections, loaded from kaicollections.com. Product links appear only where KAI uses the same photograph on that product’s page.</p>
+      <p className="label-sm muted lb-archive__note">Photographs © KAI Collections, loaded from kaicollections.com, as KAI’s SS26 homepage used them on {HOME_READ}. Product links appear only where KAI uses the same photograph on that product’s page.</p>
     </section>
   );
 }

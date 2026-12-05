@@ -47,9 +47,9 @@ Node's built-in `fetch` ignores `HTTPS_PROXY`; the sync script re-runs itself wi
 | # | Chapter | What it does |
 | --- | --- | --- |
 | 00 | The Arrival | WebGL sea; **KAI's own logo letters** (loaded CORS-clean from KAI's CDN) rise out of the water, stand on the horizon in plaster-white relief and reflect in the waves. Pointer moves the sun's glint. |
-| 01 | The KAI philosophy | Hawaiian *kai*, 2018, made in Cairo — sourced, with KAI's own homepage line. |
+| 01 | The KAI philosophy | Hawaiian *kai*, 2018, made in Cairo — sourced, with a line from KAI's SS26 homepage (dated 2026-10-15; KAI's homepage has since moved on to FW26). |
 | 02 | **The Horizon** | Signature interaction. A sticky, scroll-driven day: sunlit water → warm sand → white walls (arches rise) → golden hour → blue hour. KAI's photographs of real, in-stock pieces stand on the waterline. |
-| 03 | Choose your escape | Swim / Linen / Resort / Knit doors, each opened by one of KAI's homepage campaign photographs. |
+| 03 | Choose your escape | Swim / Linen / Resort / Knit doors, each opened by one of the campaign photographs from KAI's SS26 homepage. |
 | 04 | Three wardrobes | Men / Women (KAI campaign photographs) / Kids (Mini and grown-up Yellow Zebra, same print) — panels widen on hover. |
 | 05 | The Resort Atlas | Pick a moment on the sun's arc; the shader's sun travels the arc, the light changes, the edit follows (moods are concept, products are KAI's). |
 | 06 | The Material Edit | Seven cloths, each inspected through **KAI's own close-up photograph** of one product with a ×3 loupe on the full-resolution file, beside that same product's composition and details quoted from its KAI page. |

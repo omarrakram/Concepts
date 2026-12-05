@@ -3,7 +3,7 @@ import { Photo } from '../components/Photo';
 import { ProductThumb } from '../components/ProductMedia';
 import { ConceptTag, Icon, Kicker, Price, StockNote } from '../components/ui';
 import { BY_SLUG, productFor, type Product } from '../data/catalog';
-import { FACTS, SOURCES } from '../data/brand';
+import { FACTS, HOME_READ, SOURCES } from '../data/brand';
 import { campaign, MEDIA_ON } from '../data/media';
 import { cssFallback, LIGHTS } from '../gl/sea';
 import { useReveal } from '../lib/hooks';
@@ -47,7 +47,7 @@ export const ENTRIES: Entry[] = [
     title: 'After the water',
     dek: 'Washed linen for the hours between the last swim and dinner: relaxed, breathable, never stiff.',
     photo: { campaign: 'linen' },
-    quote: { text: FACTS.linenLine.text, source: 'home', by: 'KAI homepage, Linens', verbatim: true },
+    quote: { text: FACTS.linenLine.text, source: 'home', by: `KAI homepage, Linens · SS26, ${HOME_READ}`, verbatim: true },
     products: ['white-short-sleeve-linen-shirt', 'women-s-white-linen-v-neck-top'],
   },
 ];

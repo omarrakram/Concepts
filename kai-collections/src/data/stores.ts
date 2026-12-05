@@ -1,5 +1,6 @@
 /**
- * Read directly from kaicollections.com/pages/store-list and the About Us page on 2026-10-15.
+ * Read directly from kaicollections.com/pages/store-list and the About Us page on 2026-10-15; the UAE
+ * stockists also from kaicollections.ae/pages/stores ("Stock List UAE") on 2026-12-05.
  * Phone numbers are the business numbers KAI publishes on that page.
  */
 export interface Store {
@@ -34,6 +35,8 @@ export const STORES: Store[] = [
   { name: 'Jay Store — Garden 8', area: 'New Cairo', region: 'Cairo', type: 'Stockist' },
   { name: 'Jay Store — Designa Mall', area: 'Alexandria', region: 'Alexandria', type: 'Stockist' },
   { name: 'Jay Store — Diplo 3', area: 'North Coast', region: 'North Coast', type: 'Stockist' },
-  { name: 'Galeries Lafayette Dubai', area: 'Dubai', region: 'UAE', type: 'Stockist', note: 'Named on KAI’s About Us page.' },
-  { name: 'Jashanmal Dubai', area: 'Dubai', region: 'UAE', type: 'Stockist', note: 'Named on KAI’s About Us page.' },
+  { name: 'Galeries Lafayette', area: 'The Dubai Mall, Dubai', region: 'UAE', type: 'Stockist', note: 'Named on KAI’s About Us page and on kaicollections.ae’s UAE stock list.' },
+  { name: 'That Concept Store', area: 'Mall of the Emirates, Dubai', region: 'UAE', type: 'Stockist', note: 'On kaicollections.ae’s UAE stock list (2026-12-05).' },
+  { name: 'MINIML', area: 'Dubai Hills Mall, Dubai', region: 'UAE', type: 'Stockist', note: 'On kaicollections.ae’s UAE stock list (2026-12-05).' },
+  { name: 'Jashanmal Dubai', area: 'Dubai', region: 'UAE', type: 'Stockist', note: 'Named on KAI’s About Us page; not on kaicollections.ae’s UAE stock list (2026-12-05).' },
 ];

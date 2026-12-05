@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { FACTS, SOURCES } from '../data/brand';
+import { FACTS, HOME_READ, SOURCES } from '../data/brand';
 import { Icon, Kicker } from '../components/ui';
 import { LIGHTS, mixLight, seaStill } from '../gl/sea';
 import { useIdleValue, useReveal } from '../lib/hooks';
@@ -42,7 +42,7 @@ export function Philosophy() {
           <figure className="philo__quote rv d3">
             <blockquote className="serif italic">“{FACTS.homeLine.text.replace(/\.$/, '')}.”</blockquote>
             <figcaption className="label-sm muted">
-              KAI, on its own homepage ·{' '}
+              KAI, on its SS26 homepage ({HOME_READ}) ·{' '}
               <a href={SOURCES.home} target="_blank" rel="noopener noreferrer" className="link-u">
                 source
               </a>

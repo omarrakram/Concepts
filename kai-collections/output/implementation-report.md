@@ -14,7 +14,7 @@ The first build ran without access to kaicollections.com and was honest about it
 | 56 products from search-engine snapshots, dated 2026-10-14 | **KAI's full SS26 assortment, 374 products**, read directly from KAI's Shopify storefront on 2026-10-15 (`npm run sync`); old snapshot kept as history and reconciled |
 | No photography; illustrative garment flats | **1,732 KAI photographs** on every product surface; flats survive only as an optional, labelled **Sketch** view and as the image-failure / media-off fallback |
 | Rendered material studies | **KAI's own close-up photographs** of seven cloths, with a ×3 loupe on the full-resolution file and that product's own composition |
-| Rendered light studies in the journal | **KAI's campaign and product photographs** (16 homepage images) in escape doors, departments, journal, lookbook, stores, mega menu |
+| Rendered light studies in the journal | **KAI's campaign and product photographs** (16 images from KAI's SS26 homepage, 2026-10-15) in escape doors, departments, journal, lookbook, stores, mega menu |
 | Typeset "KAI" wordmark | **KAI's official logo** (nav, menu, footer, finale, film) — and its KAI letters now stand on the WebGL horizon |
 | Text-view BEFORE | **Genuine phone captures** of kaicollections.com (home, SS26 Mens Swimwear, Festival del Mare Swim Shorts), first captured 2026-10-15 and recaptured 2026-12-05 for the final film (§7) |
 | `npm run sync` never exercised | Run, found broken, fixed (§3) |
@@ -53,7 +53,7 @@ KAI shoots mostly 2:3 portraits — studio frames on light grey, and on-location
 - The WebGL hero now raises **KAI's own letterforms** out of the sea (CORS-clean texture from the logo PNG, rows 0–412 of 518); the film lockup completes the logo with the COLLECTIONS line cropped from KAI's own artwork rather than typesetting it.
 - Escape doors and departments are opened by KAI's campaign photographs with a tide gradient for legibility; the kids panel pairs the Mini and grown-up Yellow Zebra photos.
 - The Material Edit inspects KAI's own fabric close-ups; the builder lays KAI photos on the towel; the journal pairs KAI photographs with verbatim quotes and marks a product *Pictured* only when KAI uses that exact file on its page.
-- Stores: KAI's store-front photograph beside the verified store list (store list re-read: 24 locations incl. stockists and two Dubai stockists named on About Us; Cairo Festival City shown as KAI lists it, temporarily closed).
+- Stores: KAI's store-front photograph beside the verified store list (26 locations incl. stockists; Cairo Festival City shown as KAI lists it, temporarily closed). The UAE stockists come from KAI's About Us page and, since 2026-12-05, from kaicollections.ae's "Stock List UAE" (Galeries Lafayette at The Dubai Mall, That Concept Store at Mall of the Emirates, MINIML at Dubai Hills Mall); Jashanmal Dubai is named on About Us but not on that list, and the concept says so.
 
 ## 5. Routes (all load directly and survive refresh)
 
@@ -133,7 +133,9 @@ Bundle: JS 768 kB (178 kB gzip) — of which the 374-product catalog is the larg
 - Prices and availability are a snapshot (2026-10-15), not live; the site says so on every product page. Re-run `npm run sync` to refresh (between two syncs five hours apart, 14 products changed price or stock). A re-check on 2026-10-19 found prices unchanged on the film's pieces but sizes moved: Black Sade One Piece M (38) has sold out (the film's XS (34) is still available), and Festival del Mare M (32-34) and Yellow Zebra L (34-36), sold out in the snapshot, now show as available. The snapshot was kept, because the film, research and this report all describe it. By 2026-12-05 the drift is larger: Festival del Mare is EGP 999 (was 1,189) and Black Sade One Piece EGP 1,199 with only XS (34) left. The film's BEFORE (captured 2026-12-05) shows KAI's prices of that day; its AFTER shows the concept's 2026-10-15 snapshot.
 - 91 products have no written composition on KAI's page; the concept shows the fabric named in the title and says the composition is not stated.
 - Public hosting of KAI's photographs and logo needs KAI's permission (use `VITE_KAI_MEDIA=off` otherwise).
-- kaicollections.ae could not be reached and Instagram redirects to a login wall from this environment; UAE storefront and social content are not audited directly.
+- kaicollections.ae could not be reached on 2026-10-15; on 2026-12-05 it answered, and only its stores page was read (UAE stockists, above). Instagram and Facebook redirect to a login wall from this environment; social content is not audited directly.
+- KAI's homepage has moved from SS26 to FW26 since the concept was built. The three homepage lines the concept quotes and the 16 campaign photographs it uses are now labelled as KAI's SS26 homepage of 2026-10-15; 15 of those photographs are no longer on KAI's homepage but are still served from KAI's CDN (all checked on 2026-12-05).
+- Live availability has moved well away from the snapshot: on 2026-12-05 only 212 of the 374 products had a size available (308 in the snapshot).
 - KAI's currency widget converts prices by the visitor's IP location (USD from this machine); the BEFORE capture selects EGP in KAI's own selector, as a visitor in Egypt would (`--currency=auto` leaves it alone).
 - The first-session media (2026-10-15 BEFORE captures, the 2026-10-16 MP4, screenshots) were lost with a replaced cloud machine, since by design they were never committed; they were regenerated on 2026-12-05 (§7).
 - WebGL in headless/software renderers is slow; real GPUs render it in milliseconds. A CSS-gradient fallback covers browsers without WebGL.
