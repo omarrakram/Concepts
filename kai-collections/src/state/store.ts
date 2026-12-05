@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { BY_SLUG, needsSize } from '../data/catalog';
 
 export interface BagLine {
   slug: string;
@@ -10,14 +11,24 @@ interface State {
   saved: string[];
 }
 
-const KEY = 'kai-concept-v1';
+/** v2: the catalog was replaced by KAI's live snapshot, and a null size now means "one size" only */
+export const KEY = 'kai-concept-v2';
+
+/** Keeps only what the current catalog can show: known pieces, and bag lines in a size the piece lists (null only for one-size pieces). */
+export function restore(s: Partial<State> | null | undefined): State {
+  const bag = (Array.isArray(s?.bag) ? s.bag : []).filter((l) => {
+    const p = l && BY_SLUG.get(l.slug);
+    if (!p) return false;
+    return l.size == null ? !needsSize(p) : p.sizes.some((z) => z.label === l.size);
+  });
+  const saved = (Array.isArray(s?.saved) ? s.saved : []).filter((slug) => BY_SLUG.has(slug));
+  return { bag, saved };
+}
+
 const read = (): State => {
   try {
     const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(KEY) : null;
-    if (raw) {
-      const s = JSON.parse(raw) as State;
-      if (Array.isArray(s.bag) && Array.isArray(s.saved)) return s;
-    }
+    if (raw) return restore(JSON.parse(raw) as State);
   } catch {
     /* storage unavailable: start empty */
   }

@@ -21,7 +21,7 @@ export const MATERIALS: Material[] = [
   { key: 'linen', name: 'Washed linen', kicker: 'Shirts · pants · tops', product: 'white-short-sleeve-linen-shirt', image: 5, also: ['women-s-white-linen-v-neck-top', 'womens-white-linen-pants', 'sky-blue-cuban-linen-shirt'] },
   { key: 'swim', name: 'Swim polyester', kicker: 'Swim shorts', product: 'festival-del-mare-swim-shorts', image: 7, also: ['yellow-zebra-swim-shorts', 'pink-polar-swim-shorts', 'mini-pink-polar-swim-shorts'] },
   { key: 'recycled', name: 'Recycled swim jersey', kicker: 'One pieces', product: 'black-kaia-one-piece', image: 5, also: ['olive-kaia-one-piece', 'mocha-kaia-one-piece', 'matcha-perla-one-piece'] },
-  { key: 'crinkle', name: 'Crinkle linen', kicker: 'Linen–cotton', product: 'brown-linen-crinkle-cuban-shirt', image: 4, also: ['brown-linen-crinkle-shorts', 'olive-linen-crinkle-cuban-shirt', 'womens-brown-linen-crinkle-shirt'] },
+  { key: 'crinkle', name: 'Crinkle linen', kicker: 'Linen–cotton', product: 'brown-linen-crinkle-cuban-shirt', image: 4, also: ['dark-brown-linen-crinkle-shorts', 'olive-linen-crinkle-cuban-shirt', 'womens-brown-linen-crinkle-shirt'] },
   { key: 'tencel', name: 'Tencel–cotton', kicker: 'Pants', product: 'olive-tencel-pants', image: 3, also: ['brown-tencel-pants', 'charcoal-tencel-pants', 'black-tencel-pants'] },
   { key: 'terry', name: 'Terry towel', kicker: 'Polos · tees · shorts', product: 'navy-terry-towel-zip-polo', image: 1, also: ['navy-terry-towel-t-shirt', 'taupe-terry-towel-zip-polo', 'black-terry-towel-zip-polo'] },
   { key: 'knit', name: 'Cotton knit', kicker: 'Polos · crochet', product: 'off-white-heavy-knit-polo', image: 1, also: ['beige-croshet-knit-polo', 'womens-off-white-croshet-poncho', 'navy-capri-knit-t-shirt'] },

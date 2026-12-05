@@ -17,14 +17,28 @@ export function Materials() {
   const mobile = useIsMobile();
   const p = BY_SLUG.get(m.product)!;
   const photo = p.images[m.image] ?? p.images[0];
-  const [lens, setLens] = useState<{ x: number; y: number } | null>(null);
+  const [lens, setLens] = useState<{ x: number; y: number; size: string; pos: string } | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  const L = mobile ? 140 : 210;
+  /**
+   * ×3 of what the swatch shows: the swatch crops the photograph to a centred square (object-fit: cover), so the lens
+   * maps the pointer through that crop. The background is laid out from the lens's border box, so its centre is L/2.
+   */
   const move = (cx: number, cy: number) => {
-    const r = box.current!.getBoundingClientRect();
-    setLens({ x: Math.max(0, Math.min(1, (cx - r.left) / r.width)), y: Math.max(0, Math.min(1, (cy - r.top) / r.height)) });
+    const el = box.current!;
+    const r = el.getBoundingClientRect();
+    const [sw, sh] = [r.width, r.height];
+    const x = Math.max(0, Math.min(1, (cx - r.left) / sw));
+    const y = Math.max(0, Math.min(1, (cy - r.top) / sh));
+    const img = el.querySelector('img');
+    const w = photo?.w || img?.naturalWidth || sw;
+    const h = photo?.h || img?.naturalHeight || sh;
+    const k = Math.max(sw / w, sh / h); // object-fit: cover
+    const [dw, dh] = [w * k, h * k];
+    const [offX, offY] = [(dw - sw) / 2, (dh - sh) / 2];
+    setLens({ x, y, size: `${3 * dw}px ${3 * dh}px`, pos: `${L / 2 - 3 * (x * sw + offX)}px ${L / 2 - 3 * (y * sh + offY)}px` });
   };
   const products = materialProducts(m);
-  const L = mobile ? 140 : 210;
   const hi = photo ? imgUrl(photo.src, Math.min(2400, photo.w ?? 2400)) : '';
   return (
     <section ref={ref} id="materials" className={`mats wrap ${inView ? 'is-in' : ''}`} data-testid="materials" aria-labelledby="mats-title">
@@ -74,7 +88,11 @@ export function Materials() {
           onPointerDown={(e) => move(e.clientX, e.clientY)}
           onPointerLeave={(e) => e.pointerType === 'mouse' && setLens(null)}
           role="img"
-          aria-label={`KAI close-up photograph: ${m.name}, ${p.name}. Move over it to magnify.`}
+          aria-label={
+            photo
+              ? `KAI close-up photograph: ${m.name}, ${p.name}. Move over it to magnify.`
+              : `Concept sketch of ${p.name}, ${m.name} — KAI photography is not loaded in this build.`
+          }
           data-testid="mat-swatch"
         >
           {photo ? (
@@ -92,12 +110,13 @@ export function Materials() {
                 left: `calc(${lens.x * 100}% - ${L / 2}px)`,
                 top: `calc(${lens.y * 100}% - ${L / 2}px)`,
                 backgroundImage: `url(${hi})`,
-                backgroundSize: '300% auto',
-                backgroundPosition: `${lens.x * 100}% ${lens.y * 100}%`,
+                backgroundOrigin: 'border-box',
+                backgroundSize: lens.size,
+                backgroundPosition: lens.pos,
               }}
             />
           )}
-          <span className="mats__cap label-sm">KAI photograph · {p.name} · ×{lens ? '3' : '1'}</span>
+          <span className="mats__cap label-sm">{photo ? `KAI photograph · ${p.name} · ×${lens ? '3' : '1'}` : 'Concept sketch · not KAI photography'}</span>
         </div>
         <div className="mats__spec" id="mat-panel" role="tabpanel" aria-labelledby={`mat-tab-${m.key}`}>
           <div className="label-sm muted">{m.kicker}</div>

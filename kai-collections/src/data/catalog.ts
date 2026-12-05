@@ -273,6 +273,19 @@ export const onSale = (p: Product) => p.price != null && p.compareAt != null && 
 export const discount = (p: Product) => (onSale(p) ? Math.round((1 - p.price! / p.compareAt!) * 100) : 0);
 export const formatEGP = (n: number) => `EGP ${n.toLocaleString('en-US')}`;
 export const availableSizes = (p: Product) => p.sizes.filter((s) => s.available);
+/** what KAI charges for this size: its own price where KAI prices it differently, else the product price */
+export const priceOf = (p: Product, size?: string | null) => (size != null ? p.sizes.find((s) => s.label === size)?.price : undefined) ?? p.price;
+/** the next available size after `from` in direction `dir`, stepping over sold-out sizes (wraps around) */
+export function stepSize(p: Product, from: string, dir: 1 | -1): Size | undefined {
+  const n = p.sizes.length;
+  const i = p.sizes.findIndex((s) => s.label === from);
+  const start = i >= 0 ? i : dir > 0 ? -1 : n;
+  for (let k = 1; k <= n; k++) {
+    const s = p.sizes[(((start + dir * k) % n) + n) % n];
+    if (s.available) return s;
+  }
+  return undefined;
+}
 /** a piece with one "One size" variant needs no size choice */
 export const needsSize = (p: Product) => p.sizes.length > 1 || (p.sizes.length === 1 && !/^one size$/i.test(p.sizes[0].label));
 
@@ -476,22 +489,22 @@ export function search(query: string, limit = 8): Product[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const terms = q.split(/\s+/).map((t) => t.replace(/s$/, '') || t);
-  const scored = PRODUCTS.map((p) => {
+  // a miss is dropped here; the score (sold-out penalty included) only orders the hits
+  const scored = PRODUCTS.flatMap((p) => {
     const hay = HAY.get(p.slug)!;
     const name = p.name.toLowerCase();
     let s = 0;
     for (const t of terms) {
-      if (!hay.includes(t)) return { p, s: -1 };
+      if (!hay.includes(t)) return [];
       if (name.startsWith(t)) s += 6;
       if (new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(name)) s += 4;
       s += 1;
     }
     if (name.includes(q)) s += 12; // the whole phrase, in order
     if (p.stock === 'sold-out') s -= 2;
-    return { p, s };
+    return [{ p, s }];
   });
   return scored
-    .filter((x) => x.s >= 0)
     .sort((a, b) => b.s - a.s || (a.p.rank ?? 999) - (b.p.rank ?? 999) || a.p.name.localeCompare(b.p.name))
     .slice(0, limit)
     .map((x) => x.p);

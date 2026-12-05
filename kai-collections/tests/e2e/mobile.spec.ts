@@ -46,6 +46,18 @@ test('mobile product page: swipe KAI’s photographs, tap a size, add from the s
   await expect(page.getByTestId('bag-drawer').getByTestId('bag-line')).toContainText(size.label);
 });
 
+test('mobile product page: a swipe closes the close-up instead of carrying it to the next photograph', async ({ page }) => {
+  const p = live('black-kaia-one-piece');
+  await page.goto(`/product/${p.handle}`);
+  await page.locator('.gallery__slide.is-on .stage--zoomable').tap();
+  await expect(page.getByTestId('gallery-zoom')).toBeVisible();
+  const track = page.locator('.gallery__track');
+  await track.evaluate((el) => el.scrollTo({ left: el.clientWidth, behavior: 'instant' }));
+  await expect(page.locator('.gallery__nav')).toContainText(`2 / ${p.images.length}`);
+  await expect(page.getByTestId('gallery-zoom')).toHaveCount(0);
+  await expect(page.locator('.gallery__slide.is-on .stage--zoomable')).not.toHaveClass(/is-zoomed/);
+});
+
 test('mobile shop: filters scroll horizontally, cards are tappable', async ({ page }) => {
   await page.goto('/shop/women');
   await expect(page.getByTestId('toolbar')).toBeVisible();

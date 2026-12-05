@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { Photo } from '../components/Photo';
 import { ProductThumb } from '../components/ProductMedia';
-import { ConceptTag, Icon, Kicker, Price } from '../components/ui';
+import { ConceptTag, Icon, Kicker, Price, StockNote } from '../components/ui';
 import { BY_SLUG, productFor, type Product } from '../data/catalog';
 import { FACTS, SOURCES } from '../data/brand';
 import { campaign, MEDIA_ON } from '../data/media';
@@ -63,7 +63,7 @@ export function photoOf(ph: JournalPhoto) {
   return { src: im.src, w: im.w, h: im.h, alt: `${p.name}, photographed by KAI`, credit: `KAI Collections · ${p.name} product page`, pictured: p };
 }
 
-/** "Pictured" only when KAI uses this exact photograph on the product's own page. */
+/** "Pictured" only when KAI uses this exact photograph on the product's own page; a piece KAI has sold out says so. */
 export function EntryProducts({ e, size = 'sm' }: { e: Entry; size?: 'sm' | 'md' }) {
   const ph = photoOf(e.photo);
   const items = e.products.map((s) => BY_SLUG.get(s)).filter(Boolean) as Product[];
@@ -78,6 +78,7 @@ export function EntryProducts({ e, size = 'sm' }: { e: Entry; size?: 'sm' | 'md'
             <span className="label-sm muted">{ph?.pictured?.slug === p.slug ? 'Pictured' : 'From the edit'}</span>
             <span className="jr__pname">{p.name}</span>
             <Price p={p} size="sm" />
+            {p.stock === 'sold-out' && <StockNote p={p} />}
           </span>
         </Link>
       ))}
@@ -135,7 +136,11 @@ export function Journal() {
         <h2 id="journal-title" className="display journal__h">
           Notes from <span className="italic">the shoreline.</span>
         </h2>
-        <ConceptTag>Journal text is concept writing · photographs, quotes and products are KAI’s</ConceptTag>
+        <ConceptTag>
+          {MEDIA_ON
+            ? 'Journal text is concept writing · photographs, quotes and products are KAI’s'
+            : 'Journal text is concept writing · quotes and products are KAI’s · KAI photography is not loaded in this build'}
+        </ConceptTag>
       </div>
       <div className="journal__grid">
         {ENTRIES.map((e, i) => (

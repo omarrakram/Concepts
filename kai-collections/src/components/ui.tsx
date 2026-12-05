@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { SNAPSHOT, availableSizes, discount, formatEGP, needsSize, onSale, type Product } from '../data/catalog';
+import { SNAPSHOT, availableSizes, formatEGP, needsSize, priceOf, type Product } from '../data/catalog';
 import { LOGO, MEDIA_ON, imgUrl } from '../data/media';
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -91,18 +91,21 @@ export function Logo({ className, height = 34, tone = 'ink' }: { className?: str
   );
 }
 
-export function Price({ p, size = 'md' }: { p: Product; size?: 'sm' | 'md' | 'lg' }) {
-  if (p.price == null)
+/** The price KAI lists — for the chosen size when one is given (KAI prices a few sizes differently). */
+export function Price({ p, size = 'md', chosen }: { p: Product; size?: 'sm' | 'md' | 'lg'; chosen?: string | null }) {
+  const price = priceOf(p, chosen);
+  if (price == null)
     return (
       <span className={`price price--${size} muted`} data-testid="price">
         Price on kaicollections.com
       </span>
     );
+  const was = p.compareAt != null && p.compareAt > price ? p.compareAt : null;
   return (
     <span className={`price price--${size} num`} data-testid="price">
-      {onSale(p) && <s className="muted">{formatEGP(p.compareAt!)}</s>}
-      <span>{formatEGP(p.price)}</span>
-      {onSale(p) && <span className="price__off">−{discount(p)}%</span>}
+      {was != null && <s className="muted">{formatEGP(was)}</s>}
+      <span>{formatEGP(price)}</span>
+      {was != null && <span className="price__off">−{Math.round((1 - price / was) * 100)}%</span>}
     </span>
   );
 }

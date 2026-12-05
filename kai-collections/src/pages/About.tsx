@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Icon, Kicker } from '../components/ui';
 import { FACTS, SOURCES } from '../data/brand';
 import { PRODUCTS, SNAPSHOT } from '../data/catalog';
+import { MEDIA_ON } from '../data/media';
 import { useIdleValue } from '../lib/hooks';
 import { LIGHTS, seaStill } from '../gl/sea';
 
@@ -82,11 +83,19 @@ export function About() {
           </div>
           <div>
             <h3 className="label">What is real</h3>
-            <p>
-              All {PRODUCTS.length} products of KAI’s SS26 collections — names, prices, sizes, availability, composition and photographs — read directly from KAI’s
-              storefront on {SNAPSHOT.checkedAt}. Campaign photographs and the logo are KAI’s own, shown from KAI’s servers. Brand facts are quoted from KAI’s About Us
-              page and 2018 press; stores come from KAI’s store list.
-            </p>
+            {MEDIA_ON ? (
+              <p>
+                All {PRODUCTS.length} products of KAI’s SS26 collections — names, prices, sizes, availability, composition and photographs — read directly from KAI’s
+                storefront on {SNAPSHOT.checkedAt}. Campaign photographs and the logo are KAI’s own, shown from KAI’s servers. Brand facts are quoted from KAI’s About Us
+                page and 2018 press; stores come from KAI’s store list.
+              </p>
+            ) : (
+              <p>
+                All {PRODUCTS.length} products of KAI’s SS26 collections — names, prices, sizes, availability and composition — read directly from KAI’s storefront on{' '}
+                {SNAPSHOT.checkedAt}. KAI’s photographs and logo are not loaded in this build: pieces are shown as concept sketches and the wordmark is a typeset
+                stand-in. Brand facts are quoted from KAI’s About Us page and 2018 press; stores come from KAI’s store list.
+              </p>
+            )}
           </div>
           <div>
             <h3 className="label">What is not</h3>
@@ -97,10 +106,17 @@ export function About() {
           </div>
           <div>
             <h3 className="label">Rights</h3>
-            <p>
-              KAI’s photographs and logo are not stored in this concept’s repository; the browser loads them from kaicollections.com’s CDN. Publishing this concept
-              publicly needs KAI’s permission — a build with <code>VITE_KAI_MEDIA=off</code> leaves every KAI-hosted image out.
-            </p>
+            {MEDIA_ON ? (
+              <p>
+                KAI’s photographs and logo are not stored in this concept’s repository; the browser loads them from kaicollections.com’s CDN. Publishing this concept
+                publicly needs KAI’s permission — a build with <code>VITE_KAI_MEDIA=off</code> leaves every KAI-hosted image out.
+              </p>
+            ) : (
+              <p>
+                KAI’s photographs and logo are not stored in this concept’s repository, and this build (<code>VITE_KAI_MEDIA=off</code>) does not load them: no
+                KAI-hosted image or film is part of it. Showing them publicly needs KAI’s permission.
+              </p>
+            )}
           </div>
         </div>
         <div className="about-src">

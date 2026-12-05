@@ -96,6 +96,7 @@ function Stage() {
 
   useEffect(() => {
     document.documentElement.classList.add('film-doc');
+    if (!MEDIA_ON) return; // the film is made of KAI's media: nothing to fetch in a media-off build
     (async () => {
       // SPA fallbacks (vite preview, most static hosts) answer a missing manifest with index.html and a 200
       const json = (url: string) =>
@@ -161,6 +162,16 @@ function Stage() {
     };
   }, [loaded]);
 
+  if (!MEDIA_ON)
+    return (
+      <div className="film film--msg" data-testid="film-missing">
+        <strong>The film isn’t part of this build.</strong>
+        <span>
+          This build leaves KAI’s media out (<code>VITE_KAI_MEDIA=off</code>): no KAI photography, logo or capture of kaicollections.com is loaded or hosted
+          here, and the film is made of them. Watch the MP4 delivered with the concept.
+        </span>
+      </div>
+    );
   if (error)
     return (
       <div className="film film--msg" data-testid="film-missing">

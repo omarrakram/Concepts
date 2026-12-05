@@ -4,6 +4,7 @@ import { SaveButton } from '../components/ProductCard';
 import { ProductMedia } from '../components/ProductMedia';
 import { Kicker, Price } from '../components/ui';
 import { featured, formatEGP, PRODUCTS, typeLine, type Kind } from '../data/catalog';
+import { MEDIA_ON } from '../data/media';
 import { shop, useShop } from '../state/store';
 import { useReveal } from '../lib/hooks';
 
@@ -35,9 +36,11 @@ export const WARDROBES: Record<'him' | 'her', { label: string; slots: Slot[] }> 
   },
 };
 
-/** Only pieces KAI listed as available, in KAI's own Featured order. */
+/** Only pieces KAI listed as available, in KAI's own Featured order (with KAI media off every piece shows its concept sketch). */
 export const optionsFor = (s: Slot) =>
-  PRODUCTS.filter((p) => s.kinds.includes(p.kind) && s.depts.includes(p.department) && p.stock !== 'sold-out' && p.images.length > 0).sort(featured);
+  PRODUCTS.filter(
+    (p) => s.kinds.includes(p.kind) && s.depts.includes(p.department) && p.stock !== 'sold-out' && (!MEDIA_ON || p.images.length > 0),
+  ).sort(featured);
 
 const START: Record<'him' | 'her', Record<string, string>> = {
   him: { swim: 'yellow-zebra-swim-shorts', top: 'black-tencel-cuban-shirt', bottom: 'black-tencel-relaxed-shorts' },
@@ -61,7 +64,11 @@ export function Builder() {
   const { saved: savedList } = useShop();
   const W = WARDROBES[who];
   const opts = useMemo(() => Object.fromEntries(W.slots.map((s) => [s.id, optionsFor(s)])), [W]);
-  const chosen = W.slots.map((s) => ({ s, p: opts[s.id].find((p) => p.slug === pick[who][s.id]) ?? opts[s.id][0] }));
+  // a slot with nothing to offer is left out rather than rendered empty
+  const chosen = W.slots.flatMap((s) => {
+    const p = opts[s.id].find((x) => x.slug === pick[who][s.id]) ?? opts[s.id][0];
+    return p ? [{ s, p }] : [];
+  });
   const dress = who === 'her' && chosen.find((c) => c.s.id === 'layer')?.p.kind === 'dress';
   const active = chosen.filter((c) => !off[`${who}-${c.s.id}`] && !(dress && c.s.id === 'bottom'));
   const total = active.reduce((a, c) => a + (c.p.price ?? 0), 0);
@@ -69,6 +76,7 @@ export function Builder() {
 
   const step = (slot: string, dir: number) => {
     const list = opts[slot];
+    if (!list.length) return;
     const i = list.findIndex((p) => p.slug === pick[who][slot]);
     const n = list[(i + dir + list.length) % list.length];
     setPick({ ...pick, [who]: { ...pick[who], [slot]: n.slug } });
@@ -77,10 +85,10 @@ export function Builder() {
   const shuffle = () => {
     const k = shuffles + 1;
     setShuffles(k);
-    const next: Record<string, string> = {};
+    const next: Record<string, string> = { ...pick[who] };
     W.slots.forEach((s, i) => {
       const list = opts[s.id];
-      next[s.id] = list[Math.floor(hash(k * 31 + i * 7 + (who === 'her' ? 101 : 0)) * list.length)].slug;
+      if (list.length) next[s.id] = list[Math.floor(hash(k * 31 + i * 7 + (who === 'her' ? 101 : 0)) * list.length)].slug;
     });
     setPick({ ...pick, [who]: next });
     setSavedMsg(false);
@@ -134,7 +142,7 @@ export function Builder() {
                 </div>
               );
             })}
-            <span className="towel__cap label-sm">Your look · KAI photographs</span>
+            <span className="towel__cap label-sm">Your look · {MEDIA_ON ? 'KAI photographs' : 'concept sketches'}</span>
           </div>
           <div className="build__slots">
             {chosen.map(({ s, p }) => {

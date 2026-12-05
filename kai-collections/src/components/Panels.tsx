@@ -6,6 +6,7 @@ import {
   formatEGP,
   needsSize,
   officialUrl,
+  priceOf,
   search,
   SEARCH_SUGGESTIONS,
   typeLine,
@@ -65,9 +66,13 @@ export function BagDrawer() {
   useEffect(() => {
     if (!open) setHandoff(false);
   }, [open]);
-  const lines = bag.map((l) => ({ ...l, p: BY_SLUG.get(l.slug)! })).filter((l) => l.p);
-  const priced = lines.filter((l) => l.p.price != null);
-  const subtotal = priced.reduce((a, l) => a + l.p.price! * l.qty, 0);
+  // each line at the price KAI lists for its size
+  const lines = bag.flatMap((l) => {
+    const p = BY_SLUG.get(l.slug);
+    return p ? [{ ...l, p, price: priceOf(p, l.size) }] : [];
+  });
+  const priced = lines.filter((l) => l.price != null);
+  const subtotal = priced.reduce((a, l) => a + l.price! * l.qty, 0);
   const unpriced = lines.length - priced.length;
   const qty = lines.reduce((a, l) => a + l.qty, 0);
   return (
@@ -136,7 +141,7 @@ export function BagDrawer() {
                         <Icon.plus />
                       </button>
                     </div>
-                    <span className="num bag__price">{l.p.price != null ? formatEGP(l.p.price * l.qty) : '—'}</span>
+                    <span className="num bag__price">{l.price != null ? formatEGP(l.price * l.qty) : '—'}</span>
                   </div>
                   <button className="bag__remove label-sm" onClick={() => shop.remove(l.slug, l.size)} data-testid="bag-remove">
                     Remove
@@ -392,7 +397,7 @@ export function QuickView() {
               {DEPARTMENT_LABEL[p.department]} · {typeLine(p)}
             </div>
             <h2 className="display qv__name">{p.name}</h2>
-            <Price p={p} />
+            <Price p={p} chosen={size} />
             <StockNote p={p} />
             {p.material && <p className="qv__mat">{p.material}</p>}
             <SizePicker p={p} value={size} onChange={(s) => (setSize(s), setErr(false))} error={err} />

@@ -16,6 +16,7 @@ import {
   type Category,
   type Product,
 } from '../data/catalog';
+import { MEDIA_ON } from '../data/media';
 import { LIGHTS, seaStill, type LightKey } from '../gl/sea';
 import { NotFound } from './NotFound';
 import { useIdleValue } from '../lib/hooks';
@@ -262,8 +263,9 @@ export function Shop() {
         </div>
       )}
       <p className="shop-note wrap label-sm muted">
-        KAI’s SS26 catalog read directly from kaicollections.com on {SNAPSHOT.checkedAt} · prices in EGP and availability are from that day, not live · photographs
-        © KAI Collections, loaded from KAI’s CDN · buy on KAI’s own store.
+        KAI’s SS26 catalog read directly from kaicollections.com on {SNAPSHOT.checkedAt} · prices in EGP and availability are from that day, not live ·{' '}
+        {MEDIA_ON ? 'photographs © KAI Collections, loaded from KAI’s CDN' : 'concept sketches — KAI photography is not loaded in this build'} · buy on KAI’s own
+        store.
       </p>
     </div>
   );

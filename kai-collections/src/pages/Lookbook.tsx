@@ -9,7 +9,7 @@ import { productFor } from '../data/catalog';
 import { Link } from 'react-router';
 import { useReveal, useIdleValue } from '../lib/hooks';
 
-const MORE: Entry[] = [
+export const MORE: Entry[] = [
   {
     id: 'golden-hour',
     no: 'IV',
@@ -111,7 +111,11 @@ export function Lookbook() {
           <h1 className="display lb-head__t">
             Notes from <span className="italic">the shoreline.</span>
           </h1>
-          <ConceptTag>Journal text is concept writing · photographs, products, quotes and facts are KAI’s</ConceptTag>
+          <ConceptTag>
+            {MEDIA_ON
+              ? 'Journal text is concept writing · photographs, products, quotes and facts are KAI’s'
+              : 'Journal text is concept writing · products, quotes and facts are KAI’s · KAI photography is not loaded in this build'}
+          </ConceptTag>
         </div>
       </header>
       {[...ENTRIES, ...MORE].map((e, i) => (

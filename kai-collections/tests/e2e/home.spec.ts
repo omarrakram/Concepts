@@ -87,10 +87,42 @@ test('Material Edit: tabs switch the cloth, KAI’s close-up and its own facts; 
   await page.getByTestId('mat-recycled').press('ArrowDown');
   await expect(mats.locator('.mats__name')).toHaveText('Crinkle linen');
   await expect(mats.locator('.mats__facts')).toContainText('70% Linen, 30% Cotton');
+  // the crinkle row: the shirt and its three companions, all current KAI pieces
+  await expect(page.getByTestId('mat-products').getByTestId('product-card')).toHaveCount(4);
+  await expect(page.getByTestId('mat-products')).toContainText(live('dark-brown-linen-crinkle-shorts').name);
+  const swatchImg = page.getByTestId('mat-swatch').locator('img');
+  await expect.poll(() => swatchImg.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
   const box = (await page.getByTestId('mat-swatch').boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);
   await expect(page.getByTestId('mat-lens')).toBeVisible();
   await expect(page.getByTestId('mat-lens')).toHaveAttribute('style', /width=\d{4}/);
+  await expect(mats.locator('.mats__cap')).toContainText('×3');
+  // ×3 of the photograph as the swatch shows it (a centred square crop), centred on the point under the pointer
+  const m = await page.getByTestId('mat-swatch').evaluate((sw) => {
+    const img = sw.querySelector('img')!;
+    const lens = sw.querySelector<HTMLElement>('[data-testid=mat-lens]')!;
+    const r = sw.getBoundingClientRect();
+    const l = lens.getBoundingClientRect();
+    const cs = getComputedStyle(lens);
+    const [bw, bh] = cs.backgroundSize.split(' ').map(parseFloat);
+    const [px, py] = cs.backgroundPosition.split(' ').map(parseFloat);
+    const k = Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight); // object-fit: cover
+    const [dw, dh] = [img.naturalWidth * k, img.naturalHeight * k];
+    const origin = cs.backgroundOrigin === 'border-box' ? 0 : parseFloat(cs.borderLeftWidth);
+    return {
+      mag: [bw / dw, bh / dh],
+      // where the lens sits, and which point of the swatch its centre shows (both in swatch pixels)
+      at: [l.left + l.width / 2 - r.left, l.top + l.height / 2 - r.top],
+      shows: [(l.width / 2 - origin - px) / 3 - (dw - r.width) / 2, (l.height / 2 - origin - py) / 3 - (dh - r.height) / 2],
+      pointer: [r.width * 0.4, r.height * 0.5],
+    };
+  });
+  expect(m.mag[0]).toBeCloseTo(3, 1);
+  expect(m.mag[1]).toBeCloseTo(3, 1);
+  for (const i of [0, 1]) {
+    expect(Math.abs(m.at[i] - m.pointer[i])).toBeLessThan(1.5);
+    expect(Math.abs(m.shows[i] - m.pointer[i])).toBeLessThan(1.5);
+  }
 });
 
 test('Collection Edit tabs swap the edit in place', async ({ page }) => {
@@ -148,6 +180,19 @@ test('Journal entries and the final horizon', async ({ page }) => {
   await expect(page.getByTestId('finale').locator('canvas')).toHaveAttribute('data-ready', '1');
   await page.getByTestId('finale').getByRole('link', { name: 'Find a store' }).click();
   await expect(page.getByTestId('stores')).toBeVisible();
+});
+
+test('Lookbook: a pictured piece KAI has sold out is marked as such', async ({ page }) => {
+  const skirt = live('womens-off-white-croshet-skirt');
+  expect(skirt.stock).toBe('sold-out');
+  await page.goto('/lookbook');
+  const crochet = page.getByTestId('spread').filter({ hasText: 'Crochet on warm stone' });
+  const card = crochet.getByTestId('journal-product').filter({ hasText: skirt.name });
+  await expect(card).toContainText('Pictured');
+  await expect(card).toContainText('Sold out on KAI');
+  await expect(crochet.getByTestId('journal-product').filter({ hasText: live('womens-off-white-croshet-poncho').name })).not.toContainText('Sold out');
+  // only that piece is marked across the journal
+  await expect(page.getByTestId('journal-product').filter({ hasText: 'Sold out on KAI' })).toHaveCount(1);
 });
 
 test('stores filter by region', async ({ page }) => {

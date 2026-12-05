@@ -152,3 +152,82 @@ test('matching prints are offered as a set on the product page', async ({ page }
   await expect(page.locator('.pdp__sets')).toContainText('Pink Polar, father & son');
   await expect(page.locator('.pdp__sets').getByTestId('product-card')).toContainText('Pink Polar Swim Shorts');
 });
+
+test('a size KAI prices differently shows and bags at its own price', async ({ page }) => {
+  const p = live('coral-paisley-swim-shorts');
+  const big = p.sizes.find((s) => s.price != null)!;
+  expect(big.label).toBe('3XL (40-42)');
+  await page.goto(`/product/${p.handle}`);
+  const price = page.locator('.pdp__price').getByTestId('price');
+  // before a size is chosen: the product's sale price
+  await expect(price).toContainText(egp(p.price));
+  await expect(price.locator('s')).toHaveText(egp(p.compareAt!));
+  await expect(price.locator('.price__off')).toBeVisible();
+  // KAI lists the 3XL at the full price: no struck price, no discount — here and in the sticky bar
+  await page.getByRole('radio', { name: big.label, exact: true }).click();
+  await expect(price).toHaveText(egp(big.price!));
+  await expect(price.locator('s')).toHaveCount(0);
+  await expect(price.locator('.price__off')).toHaveCount(0);
+  await expect(page.locator('.pdp__bar').getByTestId('price')).toHaveText(egp(big.price!));
+  await page.getByTestId('add-to-bag').click();
+  const bag = page.getByTestId('bag-drawer');
+  await expect(bag.getByTestId('bag-line')).toContainText(`Size ${big.label}`);
+  await expect(bag.locator('.bag__price')).toHaveText(egp(big.price!));
+  await expect(bag.getByTestId('bag-subtotal')).toHaveText(egp(big.price!));
+  // a size at the product price sits beside it at that price
+  await page.keyboard.press('Escape');
+  const xs = p.sizes.find((s) => s.available && s.price == null)!;
+  await page.getByRole('radio', { name: xs.label, exact: true }).click();
+  await expect(price).toContainText(egp(p.price));
+  await expect(price.locator('.price__off')).toBeVisible();
+  await page.getByTestId('add-to-bag').click();
+  await expect(bag.getByTestId('bag-subtotal')).toHaveText(egp(big.price! + p.price));
+});
+
+test('after adding, the main button opens the bag instead of adding again; a new size resets it', async ({ page }) => {
+  const p = withSizes(2);
+  const [a, b] = p.sizes.filter((s) => s.available);
+  await page.goto(`/product/${p.handle}`);
+  const add = page.getByTestId('add-to-bag');
+  const bag = page.getByTestId('bag-drawer');
+  await page.getByRole('radio', { name: a.label, exact: true }).click();
+  await add.click();
+  await expect(bag.getByTestId('qty-value')).toHaveText('1');
+  await page.keyboard.press('Escape');
+  await expect(bag).toBeHidden();
+  await expect(add).toHaveText('Added — view bag');
+  await add.click();
+  await expect(bag).toBeVisible();
+  await expect(bag.getByTestId('bag-line')).toHaveCount(1);
+  await expect(bag.getByTestId('qty-value')).toHaveText('1');
+  await expect(page.getByTestId('bag-count')).toHaveText('1');
+  await page.keyboard.press('Escape');
+  await page.getByRole('radio', { name: b.label, exact: true }).click();
+  await expect(add).toHaveText('Add to bag');
+  await add.click();
+  await expect(bag.getByTestId('bag-line')).toHaveCount(2);
+  await expect(page.getByTestId('bag-count')).toHaveText('2');
+});
+
+test('arrow keys from a focused sold-out size select its nearest available neighbour', async ({ page }) => {
+  const p = live('black-sade-one-piece');
+  const labels = p.sizes.map((s) => s.label);
+  expect(labels.slice(-2)).toEqual(['L (40)', 'XL (42)']);
+  expect(p.sizes.at(-1)!.available).toBe(false);
+  await page.goto(`/product/${p.handle}`);
+  const xl = page.getByRole('radio', { name: 'XL (42), sold out' });
+  await xl.focus();
+  await page.keyboard.press('ArrowLeft');
+  const l = page.getByRole('radio', { name: 'L (40)', exact: true });
+  await expect(l).toHaveAttribute('aria-checked', 'true');
+  await expect(l).toBeFocused();
+  // forward from L skips the sold-out XL and wraps to the first size
+  await page.keyboard.press('ArrowRight');
+  const first = page.getByRole('radio', { name: labels[0], exact: true });
+  await expect(first).toHaveAttribute('aria-checked', 'true');
+  await expect(first).toBeFocused();
+  await xl.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(first).toBeFocused();
+  await expect(first).toHaveAttribute('aria-checked', 'true');
+});

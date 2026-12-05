@@ -19,7 +19,7 @@ import {
   type Product,
 } from '../data/catalog';
 import { KAI_CARE } from '../data/brand';
-import { fitStage, imgUrl } from '../data/media';
+import { fitStage, imgUrl, MEDIA_ON } from '../data/media';
 import { shop, ui } from '../state/store';
 import { NotFound } from './NotFound';
 
@@ -46,6 +46,8 @@ function Gallery({ p }: { p: Product }) {
     el.addEventListener('scroll', on, { passive: true });
     return () => el.removeEventListener('scroll', on);
   }, [sketch]);
+  // a close-up belongs to one photograph: any change of photograph (arrows, thumbnails or a swipe) closes it
+  useEffect(() => setZoom(null), [i]);
   const n = Math.max(1, photos.length);
   const go = (k: number) => {
     const m = (k + n) % n;
@@ -185,6 +187,8 @@ export function ProductPage() {
     setAdded(true);
     ui.open('bag');
   };
+  // once added, the main button only opens the bag (its label says so); a new size makes it "Add to bag" again
+  const main = () => (added ? ui.open('bag') : add());
   const cta = sold ? 'Sold out' : added ? 'Added — view bag' : needsSize(p) && !size ? 'Select a size' : 'Add to bag';
   return (
     <article className="pdp" data-testid="pdp" data-slug={p.slug}>
@@ -207,7 +211,7 @@ export function ProductPage() {
             </div>
             <h1 className="display pdp__name">{p.name}</h1>
             <div className="pdp__price">
-              <Price p={p} size="lg" />
+              <Price p={p} size="lg" chosen={size} />
               <StockNote p={p} />
             </div>
             <p className="label-sm muted pdp__dated">Price and availability as listed on KAI on {SNAPSHOT.checkedAt}</p>
@@ -217,9 +221,9 @@ export function ProductPage() {
                 <span className="label-sm muted">{p.colour ? 'Colour' : 'Print'}</span> {p.colour ? c.label : p.family ?? p.name}
               </span>
             </div>
-            <SizePicker p={p} value={size} onChange={(s) => (setSize(s), setErr(false))} error={err} />
+            <SizePicker p={p} value={size} onChange={(s) => (s !== size && setAdded(false), setSize(s), setErr(false))} error={err} />
             <div className="pdp__acts">
-              <button className="btn pdp__add" onClick={add} data-testid="add-to-bag" disabled={sold} aria-disabled={sold}>
+              <button className="btn pdp__add" onClick={main} data-testid="add-to-bag" disabled={sold} aria-disabled={sold}>
                 {cta}
               </button>
               <SaveButton p={p} className="save--box" />
@@ -268,10 +272,17 @@ export function ProductPage() {
                 </ul>
               </Acc>
               <Acc title="Source" id="source">
-                <p>
-                  Name, price, sizes, availability, composition and photographs read directly from KAI’s storefront on {SNAPSHOT.checkedAt}. Photographs are KAI’s
-                  own, loaded from KAI’s CDN.
-                </p>
+                {MEDIA_ON ? (
+                  <p>
+                    Name, price, sizes, availability, composition and photographs read directly from KAI’s storefront on {SNAPSHOT.checkedAt}. Photographs are KAI’s
+                    own, loaded from KAI’s CDN.
+                  </p>
+                ) : (
+                  <p>
+                    Name, price, sizes, availability and composition read directly from KAI’s storefront on {SNAPSHOT.checkedAt}. KAI’s photographs are not loaded
+                    in this build; the drawings are concept sketches.
+                  </p>
+                )}
                 <ul className="pdp__src">
                   <li>
                     <a href={officialUrl(p)} target="_blank" rel="noopener noreferrer" className="link-u">
@@ -321,7 +332,7 @@ export function ProductPage() {
       <div className="pdp__bar" aria-hidden="false">
         <div>
           <div className="pdp__bar-name">{p.name}</div>
-          <Price p={p} size="sm" />
+          <Price p={p} size="sm" chosen={size} />
         </div>
         <button className="btn" onClick={add} data-testid="add-to-bag-mobile" disabled={sold}>
           {sold ? 'Sold out' : needsSize(p) && !size ? 'Choose size' : 'Add to bag'}

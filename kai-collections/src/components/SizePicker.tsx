@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { needsSize, type Product } from '../data/catalog';
+import { needsSize, stepSize, type Product } from '../data/catalog';
 
 /** Sizes exactly as KAI lists them, with KAI's availability. Sold-out sizes can't be chosen. */
 export function SizePicker({
@@ -22,12 +22,12 @@ export function SizePicker({
       </div>
     );
   const open = p.sizes.filter((s) => s.available);
+  // arrows walk KAI's size order (from a focused sold-out size too) to the nearest available neighbour
   const move = (from: string, dir: 1 | -1, el: HTMLElement) => {
-    const i = open.findIndex((s) => s.label === from);
-    const n = open[(i + dir + open.length) % open.length];
+    const n = stepSize(p, from, dir);
     if (!n) return;
     onChange(n.label);
-    const sib = [...el.parentElement!.querySelectorAll<HTMLElement>('[role="radio"]:not([aria-disabled="true"])')].find((b) => b.dataset.size === n.label);
+    const sib = [...el.parentElement!.querySelectorAll<HTMLElement>('[role="radio"]')].find((b) => b.dataset.size === n.label);
     sib?.focus();
   };
   return (

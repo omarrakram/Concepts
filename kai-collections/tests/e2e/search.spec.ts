@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { LIVE } from './helpers';
 
 test('search shows suggestions, live results and keyboard navigation', async ({ page }) => {
   await page.goto('/');
@@ -51,4 +52,15 @@ test('search has a clear empty state and closes with Escape', async ({ page }) =
   await expect(page.getByTestId('search-none')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('search-overlay')).toBeHidden();
+});
+
+test('a search keeps sold-out pieces it matches: “kids” finds every kids piece the Kids view lists', async ({ page }) => {
+  const kids = LIVE.products.filter((p) => p.dept === 'kids');
+  expect(kids.some((p) => p.stock === 'sold-out')).toBe(true);
+  await page.goto('/shop/kids');
+  await expect(page.getByTestId('result-count')).toHaveText(`${kids.length} pieces`);
+  await page.goto('/shop?q=kids');
+  await expect(page.getByTestId('result-count')).toHaveText(`${kids.length} pieces`);
+  const shown = await page.getByTestId('product-card').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.slug!));
+  expect(shown.sort()).toEqual(kids.map((p) => p.handle).sort());
 });

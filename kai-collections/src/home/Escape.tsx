@@ -52,7 +52,9 @@ export function Escape() {
           );
         })}
       </div>
-      <p className="escape__credit label-sm muted">Photographs: KAI Collections, from kaicollections.com</p>
+      <p className="escape__credit label-sm muted">
+        {MEDIA_ON ? 'Photographs: KAI Collections, from kaicollections.com' : 'KAI photography not loaded in this build'}
+      </p>
     </section>
   );
 }
