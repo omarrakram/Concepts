@@ -85,6 +85,8 @@ Import the `omarrakram/Concepts` repository, set **Root Directory = `kai-collect
 
 ```bash
 npm run sync                   # refresh the catalog from kaicollections.com (ends with npm run backdrops)
+npm run sync -- --descriptions-only   # re-read only KAI's descriptions (material, details, fit, model, care); everything else stays as it is
+npm run backdrops              # re-read only the square packshots' backdrops; writes nothing if a photograph can't be read
 npm run capture:before         # live BEFORE captures (git-ignored)
 npm run render -- --plates     # build → plates → audio → 960 frames → MP4 → verify
 node scripts/frames.mjs 3.1 7.9 15.5   # single frames for QC

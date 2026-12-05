@@ -25,12 +25,13 @@ export const proxy = () => {
   };
 };
 
-/** Playwright's own Chromium when it is installed, else CHROMIUM_PATH, else the machine's preinstalled one. */
+/** CHROMIUM_PATH when set, else Playwright's own Chromium when it is installed, else the machine's preinstalled one. */
 export function chromiumPath() {
+  if (process.env.CHROMIUM_PATH && existsSync(process.env.CHROMIUM_PATH)) return process.env.CHROMIUM_PATH;
   try {
     if (existsSync(chromium.executablePath())) return undefined; // Playwright's default
   } catch {}
-  return [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
+  return existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 }
 
 export async function launch() {

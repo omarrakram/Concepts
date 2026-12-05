@@ -12,9 +12,9 @@ const egress = process.env.HTTPS_PROXY || process.env.https_proxy;
 const proxy = egress ? { server: egress, bypass: '127.0.0.1,localhost,::1' } : undefined;
 // …while the local preview server stays direct (Playwright otherwise forces loopback through the proxy)
 if (egress) process.env.PLAYWRIGHT_DISABLE_FORCED_CHROMIUM_PROXIED_LOOPBACK = '1';
-/** Playwright's own Chromium when it is installed; otherwise a preinstalled one (CHROMIUM_PATH, or /opt/pw-browsers/chromium). */
-const preinstalled = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].find((p) => p && existsSync(p));
-const executablePath = existsSync(chromium.executablePath()) ? undefined : preinstalled;
+/** CHROMIUM_PATH when set; else Playwright's own Chromium when it is installed; else the preinstalled /opt/pw-browsers/chromium. */
+const custom = process.env.CHROMIUM_PATH && existsSync(process.env.CHROMIUM_PATH) ? process.env.CHROMIUM_PATH : undefined;
+const executablePath = custom ?? (existsSync(chromium.executablePath()) || !existsSync('/opt/pw-browsers/chromium') ? undefined : '/opt/pw-browsers/chromium');
 
 export default defineConfig({
   testDir: 'tests/e2e',
