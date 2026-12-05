@@ -2,14 +2,17 @@
 
 Unofficial research for a speculative redesign concept. Not affiliated with KAI Collections.
 
-**What this is.** A direct audit of the live storefront at **kaicollections.com**, made on **2026-10-15** at desktop width (1440 × 900) and phone width (390 × 844, touch, 2× pixel ratio, iPhone user agent). Pages were opened in Playwright's Chromium (through the container's egress proxy), screenshotted and inspected; HTML and Shopify's public JSON endpoints (`/products.json`, `/products/<handle>.js`, `/cart.js`) were read with curl. Screenshots and downloaded pages were kept in local scratch space outside the repository and are **not** committed.
+**What this is.** A direct audit of the live storefront at **kaicollections.com**, made on **2026-10-15** (UTC; the last reads fell on 2026-10-16 in the shop's own time zone, UTC+3) at desktop width (1440 × 900) and phone width (390 × 844, touch, 2× pixel ratio, iPhone user agent). Pages were opened in Playwright's Chromium (through the container's egress proxy), screenshotted and inspected; HTML and Shopify's public JSON endpoints (`/products.json`, `/products/<handle>.js`, `/cart.js`) were read with curl. Screenshots and downloaded pages were kept in local scratch space outside the repository and are **not** committed.
+
+The site has changed since (a winter drop, new prices, a currency widget). Selected findings were re-checked on **2026-12-05**, with curl and a short browser session from the same environment. Those notes are marked "Re-checked 2026-12-05". The October observations are kept as they were.
 
 **Provenance labels used below.**
-- **Direct (live site, 2026-10-15)**: seen or measured on the live site today. Unless a line says otherwise, every observation in sections 1–12 is Direct (live site, 2026-10-15).
-- **Indexed (search engines, ≤2026-10-14)**: an earlier finding from search-engine snapshots, kept only in "Previously indexed findings" with its current status.
+- **Direct (live site, 2026-10-15)**: seen or measured on the live site on that date. Unless a line says otherwise, every observation in sections 1–13 is Direct (live site, 2026-10-15).
+- **Direct (live site, 2026-12-05)**: a later re-check, always introduced by "Re-checked 2026-12-05". It records that day and does not replace the October observation.
+- **Indexed (search engines, ≤2026-10-14)**: an earlier finding from search-engine snapshots, kept only in "Previously indexed findings" with its status.
 - **Concept (this repository's code)**: how the redesign responds. These lines describe the concept, not KAI.
 
-**Limits.** No order was placed and no personal data was entered. Checkout was not opened. One item was added to a cart to see the cart drawer, and the cart was emptied again with `/cart/clear.js`. Timings are single lab runs from a datacenter through a proxy, not field data. Only one network location was available, so geolocation-dependent behaviour (for example currency by country) could not be tested.
+**Limits.** No order was placed and no personal data was entered. Checkout was not opened. One item was added to a cart to see the cart drawer, and the cart was emptied again with `/cart/clear.js`. Timings are single lab runs from a datacenter through a proxy, not field data. Only one network location was available, so geolocation-dependent behaviour (for example currency by country) could not be tested. Re-checked 2026-12-05: from that same location, KAI's pages now show prices converted to USD by a currency widget (section 9).
 
 ---
 
@@ -23,6 +26,8 @@ Unofficial research for a speculative redesign concept. Not affiliated with KAI 
 | SS26 departments (the concept's scope) | `ss26-mens` 181 · `ss26-womens` 175 · `ss26-kids-swim` 18 = **374** products; 308 with a size available at the re-check (311 at the morning sync) |
 | Logo | `Untitled-2.png?v=1613517613`, rendered 90 × 52 in the header, alt "Kai Collections" |
 | Fonts | Inter (served from KAI's own `/cdn/fonts/`) for the theme; Montserrat from Google Fonts, loaded by the homepage banner blocks |
+
+Re-checked 2026-12-05: the published theme is now named "FW26" (still Pipeline 8.0.0, `theme_store_id` 739, shop `kai-designs.myshopify.com`). `Shopify.currency` is still EGP, `Shopify.country` "EG" and `Shopify.locale` "en". The header logo is unchanged (`Untitled-2.png?v=1613517613`, `width="90" height="52"`, alt "Kai Collections"). The concept's catalogue stays the 2026-10-15 snapshot (`src/data/catalog.live.json`): 374 products (Men 181 · Women 175 · Kids 18), 308 with a size available, 66 sold out, 1,732 photographs.
 
 ---
 
@@ -42,7 +47,9 @@ Unofficial research for a speculative redesign concept. Not affiliated with KAI 
 
 **Naming behind the menu.** The page `<title>`s of the sale collections read "2025 ALL SALE", "Mens sale - 2025 summer", "Womens sale - 2025 summer", "Mens sale - 2025 winter", "Womens sale - 2025 winter" and "Kids Black Friday Sale - SS25"; the men's winter "Shop all" is titled "Mens - FW25". Handles mix seasons and "copy" suffixes (the Women › Winter › Sale link points to a handle containing "summer"; Best sellers live at `ss26-mens-copy` / `ss26-womens-copy`). Collection titles are not printed on the collection pages themselves (section 4), so shoppers mostly see these names in browser tabs and search snippets.
 
-**Collections that exist but are not linked** from the header menu or homepage: `/collections/new-arrivals` ("New Arrivals", 374 products, mixed seasons including 12 of type "Jackets"), `/collections/like-father-like-son` ("Kids Like Father Like Son - SS25", 30 products, 10 with a size available), `/collections/kids-collection-bs` and `/collections/kids-collection-na` (titles "Kids Collection BS" and "Kids Collection NA"). All return HTTP 200.
+Re-checked 2026-12-05: the six header links (HOME · MEN · WOMEN · KIDS · SALE · STORES) and the announcement bar ("International Shipping Available", shown in capitals) are unchanged. The homepage HTML now links the FW26 winter collections (for example `fw26-mens`, `fw26-womens`, `fw26-mens-knitwear`) and FW25 sale collections (`fw25-mens-sale`, `fw25-womens-sale`) alongside the SS26 ones. Two sale titles have changed: `black-friday-sale-ss25` is now "END OF SEASON SALE (25/26)" and `kids-black-friday-sale-ss25` is now "Kids Sale - SS25". "Mens sale - 2025 summer", "Womens sale - 2025 summer", "Mens sale - 2025 winter", "Womens sale - 2025 winter" and "Mens - FW25" are unchanged.
+
+**Collections that exist but are not linked** from the header menu or homepage: `/collections/new-arrivals` ("New Arrivals", 374 products, mixed seasons including 12 of type "Jackets"), `/collections/like-father-like-son` ("Kids Like Father Like Son - SS25", 30 products, 10 with a size available), `/collections/kids-collection-bs` and `/collections/kids-collection-na` (titles "Kids Collection BS" and "Kids Collection NA"). All return HTTP 200. Re-checked 2026-12-05: all four still resolve with the same titles.
 
 **Phone navigation.** The header shows only a menu button, the centred logo and the cart; search and My Account live inside the menu. The menu is a full-width drawer with sliding levels: HOME · MEN › · WOMEN › · KIDS › · SALE › · STORES. MEN opens SUMMER › / WINTER ›, which then open the category lists. Reaching men's swimwear takes four taps (menu, MEN, SUMMER, Swimwear).
 
@@ -74,6 +81,8 @@ Other observations:
 - The hero, the three banners and the WE THINK YOU'LL LOVE carousel are custom blocks whose IDs or class names contain `ai_gen_block` / `aigenblock`. That naming suggests blocks generated with Shopify's AI block tool; this is an inference from the names only. Each banner block carries its own CSS, and each adds its own Google Fonts `<link>` for Montserrat (three identical links).
 - No newsletter or discount popup appeared during a 15-second wait on desktop or on any page visited. The theme's popups section is empty.
 
+Re-checked 2026-12-05: the homepage now carries a winter "new drop" (a couple in knitwear; `og:image` `new_drop_2…jpg`). In the server HTML, NEW ARRIVALS opens with women's knit zip sweaters at EGP 1,999.00, and the banner line "Effortless, elegant, worn all summer" now reads "Effortless, elegant, worn all winter". The visible section headings, in order, are NEW ARRIVALS, SHOP MENS, SHOP WOMENS, KNITWEAR (now the only H1), WE THINK YOU'LL LOVE and FEW PIECES LEFT, followed by VISIT US / Find a Store. TRENDING NOW, LINENS, LAST CHANCE and the "Pass by a store…" line no longer appear. The rendered page had 163 `<img>` elements.
+
 ---
 
 ## 4. Collection page (`/collections/ss26-mens`) — Direct (live site, 2026-10-15)
@@ -97,6 +106,8 @@ Other observations:
 - **Phone.** The sub-collection strip scrolls sideways; the toolbar reads FILTER / SORT plus a 1- or 2-column toggle. The filter opens as a full-height drawer from the left (Availability, Size, Price). Each card has a small quick-add cart button. The grid shows two columns.
 - **Images.** Grid images are cropped server-side (`crop=center&width=350&height=525` on desktop, 332 × 498 on phone). Most are on-model photos; some swim shorts are packshots on grey, so the grid mixes two photo styles.
 
+Re-checked 2026-12-05: the page still has no H1 and no meta description (first H2 "Sort"). It still offers the same nine sorts and 20 products per page over 10 pages, and the price fields are still labelled ج.م. The size filter still lists the same 31 strings, and the grid images rendered on desktop still have `alt=""` (24 of 24). The badges seen were SAVE 50%, 61%, 64% and 69%, and SOLD OUT.
+
 ---
 
 ## 5. Product page (`/products/festival-del-mare-swim-shorts`, plus `black-cala-one-piece` and `ivory-azure-one-piece`) — Direct (live site, 2026-10-15)
@@ -112,14 +123,16 @@ Other observations:
   - Black Cala One Piece shows 2 of its 5 sizes (XS, L).
   - A fully sold-out product (Ivory Azure One Piece) lists all its sizes, and the add button reads "SOLD OUT • EGP 1,199.00"; a BUY IT NOW button is still rendered.
   - No notify-me / back-in-stock option was found.
+  - Re-checked 2026-12-05: KAI still hides sold-out sizes on product pages. Festival del Mare is now EGP 999.00 (compare-at EGP 1,999.00) with only L (34-36) and 3XL (40-42) available, according to its `.js` endpoint.
 - **Buttons.** "ADD TO CART • EGP 1,189.00" (outlined) and "BUY IT NOW" (black, Shopify accelerated checkout).
 - **Description structure.** Three accordions: DESCRIPTION (open, clipped, with "Read more"), RETURN POLICY and CARE INSTRUCTION.
   - **Description.** Festival del Mare opens with a generic paragraph ("Discover this seasons must-have swimwear for men with our premium mens swim shorts. …"). Then come "Size tip: Sizes fit true to size (Check Size Guide)" (underlined but **not a link**) and a factual "Details" list: 100% polyester, mesh lining, "Custom Metal Engraved Drawcord (Nickel-Free)", pockets, treated against chlorine, salt water and UV, "Made in Egypt", and "Model is 192 cm and 88 kg wearing size Medium". The list ends with an **icon strip image** reading Quick Drying / UPF 40 Protection / Chlorine Resistant / Salt-Water Resistant, with `alt=""`. The "UPF 40" claim exists only inside that image.
-  - **Boilerplate.** 32 of the 40 products in `ss26-mens-swimwear` open their description with that same paragraph; the other 8 share a second one ("Introducing our collection of 4-Way Stretch premium men's swim shorts…").
+  - **Boilerplate.** 32 of the 40 products in `ss26-mens-swimwear` open their description with that same paragraph; the other 8 share a second one ("Introducing our collection of 4-Way Stretch premium men's swim shorts…"). Re-checked 2026-12-05 in that collection's `products.json`: still 32 and 8 of 40.
   - **Return policy** starts "You Can Exchange Or Return This Item Within 14 days of Receiving Your Order as Long as The Item is New/ Not Used/ Not Washed and With All Original Tags/Packaging" and states "*International Orders Are Not Applicable for Exchange/Refund".
-  - **Care instruction** is identical on the swim shorts, a linen shirt (`brown-linen-crinkle-cuban-shirt`) and a one-piece. It reads "Rinse Immediately After Use", "Machine Wash Cold With Like Colors", "Do Not Tumble Dry", "Do Not Iron", "Do Not Bleach", "Do Not Use Fabric Softeners". It is a theme-level block, not product-specific.
+  - **Care instruction** is identical on the swim shorts, a linen shirt (`brown-linen-crinkle-cuban-shirt`) and a one-piece. It reads "Rinse Immediately After Use", "Machine Wash Cold With Like Colors", "Do Not Tumble Dry", "Do Not Iron", "Do Not Bleach", "Do Not Use Fabric Softeners". It is a theme-level block, not product-specific. Re-checked 2026-12-05: the same six lines appear on all four product pages named in this section, and the Festival del Mare icon strip (`final_icon_list_website.png`, `alt=""`) still reads Quick Drying / UPF 40 Protection / Chlorine Resistant / Salt-Water Resistant.
 - **Size guide.** There is no size-guide link or popup near the size selector. The guide is reachable from the footer (`/pages/size-guide-ss19`, titled "Size Guides"), where every chart is an **image**: some file names date from 2018–2019 ("SIZE-2019-final-final…", "Screen_Shot_2018-12-04…"), and most charts have empty or missing alt.
-- **Reviews.** The Loox reviews app is embedded and the Product JSON-LD declares `aggregateRating` 5.0 from 4 ratings, but **no rating or review widget was visible** on the page at either width.
+- **Reviews.** The Loox reviews app is embedded and the Product JSON-LD declares `aggregateRating` 5.0 from 4 ratings, but **no rating or review widget was visible** on the page at either width in the audit's browser.
+  - Re-checked 2026-12-05: the widget now renders a star rating "(4)" and a reviews section, and the HTML carries a hidden server-side feed reading "Overall rating: 5.0 / 5 from 4 reviews." All four reviews are dated 2026-04-25 to 2026-08-27, before this audit. The October finding therefore says only that the widget did not show in that session, not that KAI hides its reviews. The widget's script comes from `loox.io`, and the session may have failed to load it.
 - **Related products.** "YOU MIGHT ALSO LIKE" carousel of similar items (for Festival del Mare: Navy Stingrays, Summers In Europe, Yellow Paisley, Tipsy Sardine and Seaside Scribbles swim shorts), with SAVE badges and quick view.
 - **Not present.** Breadcrumbs, colour swatches or links to other colourways, a "complete the look" or matching-set link, and a sticky add-to-cart bar on phone (only the header stays pinned).
 
@@ -134,6 +147,7 @@ Other observations:
   - A black button reading "CHECK OUT • EGP 1,189.00 EGP". The currency appears twice.
 - **Not present.** Free-shipping threshold or progress, delivery estimate, upsell, saved items.
 - `/cart.js` reported `"currency":"EGP"`.
+- Re-checked 2026-12-05: `/cart.js` still reports EGP, and the server-rendered cart drawer's button still repeats the currency ("Check Out • EGP 0.00 EGP" for an empty cart).
 
 ---
 
@@ -151,6 +165,7 @@ Other observations:
   - Results are listed one per row (thumbnail, name, prices), 11 pages.
   - The page has the same filter sidebar as collections, whose size list here repeats XS / X-SMALL, S / SMALL, M / MEDIUM and so on. No sort control was visible.
   - Results are not limited to SS26: 3 of the 24 products on page 1 are outside the three SS26 department collections.
+  - Re-checked 2026-12-05: the `<title>` now reads "Search: 206 results found for "linen"". The page still has no H1 and no sort control.
 
 ---
 
@@ -161,7 +176,7 @@ Other observations:
   - ABOUT: About Us, Stores, Refund policy, Shipping, Size Guide, Contact Us, FAQ, Terms of Service.
   - Payment icons: American Express, Apple Pay, Mastercard, Visa.
   - "© KAI COLLECTIONS 2026", "POWERED BY SHOPIFY" and Facebook, TikTok and Instagram icons (`kaicollections.eg`).
-- **No locale switcher.** There is no country, currency or language selector anywhere in the footer or header.
+- **No locale switcher.** There is no country, currency or language selector anywhere in the footer or header. Re-checked 2026-12-05: a floating currency selector from the BUCKS converter app now appears on the homepage and on the Festival del Mare product page (section 9). There is still no country or language selector.
 - **Announcement bar.** One static message, "International Shipping Available", on every page.
 - **Popups.** None observed (section 3).
 - **Standard pages.** The Stores, Shipping and Size Guide pages all open with the same row of five store and product photos, a gallery that comes from the page template rather than from the page's content.
@@ -171,6 +186,7 @@ Other observations:
   - Matcha Caesar's "Mobile:" has no number.
   - Store names link to Google Maps; phone numbers are plain text, not `tel:` links. No opening hours are given.
 - **Shipping page.** Local fees "80 EGP Cairo/Giza", "90 EGP Alexandria", "100 EGP All Other Governorates", "120 EGP North Coast (SAHEL)"; international via DHL and Aramex; "Fixed 40$ (2000 EGP) Flat international shipping fee on all international orders".
+- Re-checked 2026-12-05: the store list and shipping page read as above. The page still has the "(TEMPORARILY CLOSED)" prefix, "READ SEA, EGYPT" and Matcha Caesar's empty "Mobile:". There are no `tel:` links and no opening hours, and there are 15 store entries and 7 stockist entries. The shipping fees and the "Fixed 40$ (2000 EGP)" line are verbatim as quoted.
 
 ---
 
@@ -183,8 +199,15 @@ Other observations:
   - No currency selector is offered.
   - `localization.availableCountries` lists many countries (international shipping), but only one currency was ever served.
 - **USD appears once:** the Shipping page's "Fixed 40$ (2000 EGP)" international fee.
-- **One inconsistency:** the price filter uses the symbol ج.م instead of "EGP".
+- **One inconsistency:** the price filter uses the symbol ج.م instead of "EGP". Re-checked 2026-12-05: the theme's own settings in the page HTML set `"currency_symbol": "ج.م"`, which is where the symbol comes from.
 - **Not tested:** whether visitors in other countries are shown other currencies (one network location only).
+
+**Re-checked 2026-12-05.**
+- **The BUCKS currency converter.** KAI's pages load the BUCKS currency-converter app (`bucks-currency-converter` app embed). It converts the prices shown in the browser by the visitor's IP location.
+- **What this environment sees.** The homepage and the Festival del Mare page showed USD: "$37.13 USD" for an EGP 1,999 piece, and "ADD TO CART • $18.55 USD" for EGP 999. A floating selector (`.buckscc-select-styled`) read "USD" and offered "US Dollar (USD)", "Egyptian Pound (EGP)" and "United Arab Emirates Dirham (AED)".
+- **Shopify itself is unchanged.** The server-rendered HTML, `Shopify.currency`, `og:price:currency` and `/cart.js` are still EGP. `?currency=USD` was not re-tested. `/en-us`, `/en-ae` and `/ar` still return 404.
+- **A likely misreading in October.** In the 2026-12-05 homepage HTML, the only `availableCountries` (and `availableLanguages = ["en"]`) are part of that app's own configuration (`window.bucksCC.localization`). The list cited above was therefore most likely the app's code, already embedded on 2026-10-15, and not Shopify's.
+- **What the October captures show.** This audit's pages and the concept film's BEFORE capture of 2026-10-15/16 showed EGP from this same environment. Whether the app showed its selector or converted prices on that date cannot now be established. "No switching found" stands only as an observation of 2026-10-15.
 
 ---
 
@@ -221,7 +244,7 @@ Positives:
 
 Issues:
 - **Heading structure.**
-  - Homepage: three H1s, which are the banner titles SWIMWEAR, LINENS and LAST CHANCE, and no H1 that names the page or brand. Section titles are H2, and each of the 150 product cards is an H3.
+  - Homepage: three H1s, which are the banner titles SWIMWEAR, LINENS and LAST CHANCE, and no H1 that names the page or brand. Section titles are H2, and each of the 150 product cards is an H3. Re-checked 2026-12-05: one H1, the KNITWEAR banner title, which still does not name the page or brand.
   - Collection and search pages: no H1 at all. On collections the first headings are the sub-collection cards (H3) and "Sort" (H2).
 - **Alt text.**
   - The hero images have `alt=""`. Their campaign text exists only inside the images, and the hero link contains nothing else, so the link has no accessible name.
@@ -240,10 +263,10 @@ Issues:
 
 | Page | Observed |
 | --- | --- |
-| Homepage | `<title>` "KAI Collections"; meta description and `og:description` "Premium swim & ready-to-wear in Egypt and UAE"; `og:image` the RETREAT banner (2500 × 1666); canonical set; no `twitter:` tags; no hreflang. JSON-LD: `Organization` (logo, `sameAs` with Facebook and Instagram plus seven empty strings) and `WebSite` with a `SearchAction` |
-| Collections | `<title>` "SS26 Mens – Kai Collections" (similarly for other collections); **no meta description tag**; no H1; JSON-LD `Organization` only |
-| Product | `<title>` "Festival del Mare Swim Shorts – Kai Collections"; meta description = the start of the shared boilerplate paragraph (identical on the three other swim-shorts pages checked); `og:type` product with `og:price` 1,189.00 EGP. JSON-LD `Product` with one `Offer` per size (SKU, GTIN-13, `InStock`/`OutOfStock`, EGP price, `priceValidUntil` 2026-10-17) and `aggregateRating` 5.0 / 4, while no reviews are visible on the page |
-| Site files | `robots.txt` points to `sitemap.xml`; the sitemap index lists products (2 files), pages, collections, blogs and a `sitemap_agentic_discovery.xml` |
+| Homepage | `<title>` "KAI Collections"; meta description and `og:description` "Premium swim & ready-to-wear in Egypt and UAE"; `og:image` the RETREAT banner (2500 × 1666); canonical set; no `twitter:` tags; no hreflang. JSON-LD: `Organization` (logo, `sameAs` with Facebook and Instagram plus seven empty strings) and `WebSite` with a `SearchAction`. Re-checked 2026-12-05: the same, except that `og:image` is now the winter `new_drop_2…jpg` (1366 × 768) |
+| Collections | `<title>` "SS26 Mens – Kai Collections" (similarly for other collections); **no meta description tag**; no H1; JSON-LD `Organization` only. Re-checked 2026-12-05 on SS26 Mens: unchanged |
+| Product | `<title>` "Festival del Mare Swim Shorts – Kai Collections"; meta description = the start of the shared boilerplate paragraph (identical on the three other swim-shorts pages checked); `og:type` product with `og:price` 1,189.00 EGP. JSON-LD `Product` with one `Offer` per size (SKU, GTIN-13, `InStock`/`OutOfStock`, EGP price, `priceValidUntil` 2026-10-17, which is the day after the read in shop time) and `aggregateRating` 5.0 / 4, while no reviews were visible in the audit's browser. Re-checked 2026-12-05: `og:price` 999.00 EGP and `priceValidUntil` 2026-12-06. The 5.0 / 4 rating is now also shown on the page (section 5) |
+| Site files | `robots.txt` points to `sitemap.xml`; the sitemap index lists products (2 files), pages, collections, blogs and a `sitemap_agentic_discovery.xml`. Re-checked 2026-12-05: unchanged |
 | Naming | Season and promotion codes appear in public titles ("Mens - FW25", "Kids Black Friday Sale - SS25", "Womens sale - 2025 summer") and handles (`…-copy`, `…-copy-1`) |
 
 ---
@@ -281,33 +304,34 @@ Issues:
 
 ## Opportunities
 
-Observed problems are Direct (live site, 2026-10-15). Responses are Concept (this repository's code, read on 2026-10-15); "Not addressed" means the concept does not solve it.
+Observed problems are Direct (live site, 2026-10-15) unless a cell says "Re-checked 2026-12-05". Responses are Concept (this repository's code), checked against the code on 2026-12-05. "Not addressed" means the concept does not solve it. Throughout, the concept sells nothing. Its purchase links open the piece on kaicollections.com, and a `VITE_KAI_MEDIA=off` build loads no KAI-hosted media at all.
 
 | Area | Observed on kaicollections.com | Concept response |
 | --- | --- | --- |
-| Hero message | Campaign text exists only inside the hero images (`alt=""`, link without an accessible name, `loading="lazy"`). Desktop and phone show different campaigns (RETREAT vs END OF SEASON SALE) | One hero component for all widths, with a real text H1 (screen-reader text "KAI Collections —", then "Swim · Linen · Resort" and "The art of escape.") and text CTAs over the WebGL sea (`src/home/Hero.tsx`) |
-| Brand story | Nothing from About Us (Hawaiian *kai*, 2018, made in Cairo) reaches the homepage | Chapter 00–01: the *kai* = ocean definition under the hero, then "The KAI philosophy" with sourced facts (`Hero.tsx`, `Philosophy.tsx`) |
-| Tile and banner links | Women's "Bestsellers" → women's linen; Men's "Bestsellers" → shop all; Swimwear banner → women only; Linens banner → men only | Every entry point is a defined view whose contents come from a filter in `catalog.ts` (`SHOP_VIEWS`). "Featured" sort uses KAI's Best Sellers order. An E2E test checks that internal links resolve, though not that a label matches its contents |
-| Season-coded IA | Summer/Winter split under each department; sale collections titled "2025 summer/winter" and "Black Friday… SS25"; `-copy` handles | One season (SS26) organised as Departments (Men/Women/Kids), Categories (Swim, Linen, Resort, Knit & Jersey, Matching sets) and Edits (New arrivals, Sale = everything below its compare-at price). **Scope gap:** the concept leaves out KAI's winter and older sale collections entirely |
-| Phone menu depth | Four taps to men's swimwear; search hidden inside the drawer | Single-level phone sheet with Men, Women, Kids, Swim, Linen, Resort, Matching sets, New arrivals and Sale, with product counts; search button in the header (`Chrome.tsx`) |
-| Size filter | 31 spellings of sizes on SS26 Mens (S/Small/"S (30-32)"/"Small (28-30)"…) | `sizeKey()` maps KAI's spellings to one key (XXS–3XL; kids sizes as nY); the size filter lists only sizes that are available (`Shop.tsx`) |
-| Currency symbol | Prices "EGP" but price filter "ج.م" | EGP formatting everywhere (`formatEGP`); no price slider |
-| Collection page | No visible title, H1, intro or count; numbered pages of 20 | `ShopHeader` with H1, intro and result count; 24 pieces then "Show more" (+48) with "Showing N of M" |
-| Sold-out sizes | Hidden on PDP (Festival del Mare shows 4 of 7, including hiding the model's size), crossed out in quick view; no back-in-stock | `SizePicker` shows every size KAI lists, with sold-out sizes disabled and announced as ", sold out"; "N of M sizes available"; the Fit & sizing accordion lists the full run with "(sold out)" marks. No back-in-stock either (not addressed) |
-| Sold-out items promoted | 11/50 New Arrivals and 11/50 Few Pieces Left with no size available; 2 of 3 predictive suggestions for "swim" sold out | Featured and Newest sorts put sold-out pieces last; search ranks them lower and labels them "Sold out"; "Hide sold out" toggle; related products exclude sold-out pairs and same-kind items; homepage "Last sizes" edit = reduced, in-stock pieces with only one or two of their sizes left |
-| Price clarity | PDP shows two equally huge prices and no % saved; cart button "EGP 1,189.00 EGP" | `Price` shows the struck compare-at, the price and −% on cards, PDP, quick view and search, plus a dated "Price and availability as listed on KAI on …" line |
-| Description quality | Shared boilerplate paragraph (32/40 men's swim shorts); same swim-care block on a linen shirt; "UPF 40" only in an image | Only factual lines are reused (composition, details, fit, model note); KAI's marketing paragraphs are not republished (`scripts/sync-catalog.mjs`). **Gap:** "UPF 40" is not captured. **Gap (wording):** for 312 of 374 pieces the concept says "KAI's product page gives no care instructions for this piece — check the label", but KAI's PDP does show a generic care block. The text should say that instead |
+| Hero message | Campaign text exists only inside the hero images (`alt=""`, link without an accessible name, `loading="lazy"`). Desktop and phone show different campaigns (RETREAT vs END OF SEASON SALE) | One hero component for all widths. It has a real text H1: screen-reader text "KAI Collections —", then "Swim · Linen · Resort" with a "Concept copy" tag, then "The art of escape.". Text CTAs ("Explore the collection", "Discover KAI") sit over the WebGL sea (`src/home/Hero.tsx`) |
+| Brand story | Nothing from About Us (Hawaiian *kai*, 2018, made in Cairo) reaches the homepage | Chapters 00–01. The hero's meta line reads "Cairo · since 2018" and "*kai* — Hawaiian for ocean". "The KAI philosophy" follows, with sourced facts (`Hero.tsx`, `Philosophy.tsx`; facts and sources in `src/data/brand.ts`) |
+| Tile and banner links | Women's "Bestsellers" → women's linen; Men's "Bestsellers" → shop all; Swimwear banner → women only; Linens banner → men only | Every shop entry point opens a view defined by a filter in `catalog.ts` (`SHOP_VIEWS`). Matching sets is its own page, built from KAI's matching-set collections, same-print adult/Mini pairs and bikini separates (`SETS`). The "Featured" sort follows KAI's Best Sellers order, with sold-out pieces last. An E2E test checks that internal links resolve, but not that a label matches its contents |
+| Season-coded IA | Summer/Winter split under each department; sale collections titled "2025 summer/winter" and "Black Friday… SS25"; `-copy` handles | One season (SS26), organised as Departments (Men/Women/Kids), Categories (Swim, Linen, Resort, Knit & Jersey, Matching sets) and Edits (New arrivals, Sale = everything below its compare-at price). **Scope gap:** the concept leaves out KAI's winter and older sale collections entirely |
+| Phone menu depth | Four taps to men's swimwear; search hidden inside the drawer | Single-level phone sheet: Men, Women, Kids, Swim, Linen, Resort, Matching sets, New arrivals and Sale, each with a count (of pieces, or of sets for Matching sets). The search button is in the header (`Chrome.tsx`) |
+| Size filter | 31 spellings of sizes on SS26 Mens (S/Small/"S (30-32)"/"Small (28-30)"…) | `sizeKey()` maps KAI's spellings to one key (XXS–3XL; kids sizes as nY). The size filter lists only sizes that are available (`Shop.tsx`) |
+| Currency | Prices "EGP" but price filter "ج.م". Re-checked 2026-12-05: a currency widget now also converts the displayed prices by IP location (USD from this environment; section 9) | EGP formatting everywhere (`formatEGP`), the 2026-10-15 prices, no price slider and no currency converter |
+| Collection page | No visible title, H1, intro or count; numbered pages of 20 | `ShopHeader` with H1, intro and result count; 24 pieces, then "Show more" (+48) with "Showing N of M" |
+| Sold-out sizes | Hidden on PDP (Festival del Mare shows 4 of 7, including hiding the model's size), crossed out in quick view; no back-in-stock | `SizePicker` shows every size KAI lists. Sold-out sizes are disabled and announced as ", sold out", and the PDP shows "N of M sizes available". The Fit & sizing accordion lists the full run with "(sold out)" marks. There is no back-in-stock option either (not addressed) |
+| Sold-out items promoted | 11/50 New Arrivals and 11/50 Few Pieces Left with no size available; 2 of 3 predictive suggestions for "swim" sold out | Featured and Newest sorts put sold-out pieces last. Search keeps sold-out matches and labels them "Sold out": the overlay scores them lower, and the full results page (Featured sort) lists them last. An "In stock only" toggle hides them. Related products exclude sold-out pairings and same-kind items. The homepage Collection Edit has a "Last sizes" tab: reduced, in-stock pieces with only one or two of their sizes left |
+| Price clarity | PDP shows two equally huge prices and no % saved; cart button "EGP 1,189.00 EGP" | `Price` shows the struck compare-at, the price and −% on cards, PDP, quick view and search. Where KAI prices a size differently, the chosen size's own price is used, in the bag too (`priceOf`). The PDP adds a dated "Price and availability as listed on KAI on 2026-10-15" line |
+| Description quality | Shared boilerplate paragraph (32/40 men's swim shorts); same swim-care block on a linen shirt; "UPF 40" only in an image | Only factual lines are reused: composition, details, fit, the model note and a piece's own care line. KAI's marketing paragraphs are not republished (`scripts/sync-catalog.mjs`; descriptions re-read 2026-12-05, 8 changed). The PDP Care accordion quotes KAI's general six-line care block (`KAI_CARE` in `src/data/brand.ts`). The 62 pieces with their own care note show it first. For the other 312, the accordion says "KAI gives no care note for this piece; its product pages show this general care block:". **Gap:** "UPF 40" is not captured |
 | Size guide | No link at the size selector; "(Check Size Guide)" is not a link; the footer guide is image-only charts, some from 2018–19 | **Not addressed:** the concept has no size guide. Fit & sizing shows KAI's fit line, model note and full size run |
 | PDP navigation | No breadcrumbs, no matching or "complete the look" link, no sticky add bar on phone | Breadcrumbs; "Complete the set" from KAI's matching-set collections, same-style bikini tops and bottoms, and adult/Mini prints; related products; a sticky phone add bar (`Product.tsx`) |
-| Reviews | Rating in JSON-LD (5.0 / 4) but nothing visible | Not addressed (no reviews in the concept) |
-| Search | Predictive results surface sold-out items; the results page has no visible count, sort or H1 and mixes all seasons | Search overlay with suggestions, photo thumbnails, highlighted matches and arrow/Enter keys; sold-out labelled and ranked lower; "See all results" opens the collection view with sorts, filters and count (`Panels.tsx`, `catalog.ts`) |
-| Cart | No delivery info or free-shipping cue; duplicated currency | Concept bag (quantities, remove, EGP subtotal) that ends in an honest hand-off to each piece's page on kaicollections.com. **Not comparable:** the concept has no checkout |
-| Image weight | 2400-px banners without `srcset` on phones; lazy-loaded hero; 150 carousel cards on one page | `Photo` always emits `srcset` (360–1800 w) with `sizes` and intrinsic dimensions, lazy-loads by default and loads above-the-fold photos eagerly with `fetchpriority="high"`. Caveat: the concept ships its catalogue in a ≈770 KB (≈176 KB gzip) JS bundle plus a WebGL shader, so it is **not** automatically lighter overall |
-| Accessibility | Three banner H1s on the homepage; no H1 on collections and search; collection images `alt=""` | One H1 per page (hero, shop header, PDP, stores, about, journal); product photos alt "{name} — KAI photograph i of n"; campaign photos carry written descriptions in `media.ts`; skip link, focus-trapped dialogs and reduced-motion paths |
-| Stores page | Template photo row on every page; "READ SEA" typo; plain-text phones; one store without a number; no region filter | Region chips (Cairo, Alexandria, North Coast, Red Sea, UAE), "Directions" map links, `tel:` links, a "temporarily closed" note, and the Dubai stockists named on About Us (`Stores.tsx`, `stores.ts`) |
+| Reviews | Rating in JSON-LD (5.0 / 4) but nothing visible in the audit's browser. Re-checked 2026-12-05: the Loox widget shows the rating and the four reviews (section 5) | Not addressed (no reviews in the concept) |
+| Search | Predictive results surface sold-out items; the results page has no visible count, sort or H1 and mixes all seasons | Search overlay with suggestion chips, photo thumbnails, highlighted matches and arrow/Enter keys. Sold-out matches are kept, labelled and ranked lower. "See all results" opens the collection view with sorts, filters and count, where they come last (`Panels.tsx`, `catalog.ts`, `Shop.tsx`) |
+| Cart | No delivery info or free-shipping cue; duplicated currency | A concept bag (quantities, remove, each line at KAI's price for its size, an EGP subtotal) that ends in an honest hand-off: each piece opens on kaicollections.com. **Not comparable:** the concept sells nothing and has no checkout |
+| Image weight | 2400-px banners without `srcset` on phones; lazy-loaded hero; 150 carousel cards on one page | `Photo` always emits `srcset` (360–1800 w, capped at the photo's own width) with `sizes` and intrinsic dimensions. It lazy-loads by default and loads above-the-fold photos eagerly with `fetchpriority="high"`. Caveat: the whole catalogue ships inside the main JS bundle (≈768 KB, ≈176 KB gzip, in the 2026-12-05 build) along with a WebGL shader, so the concept is **not** automatically lighter overall |
+| Photo styles | Grids mix on-model 2:3 photos with square packshots on grey, cropped server-side to 2:3 (section 4) | Product stages are 2:3. Square packshots on a flat backdrop are shown whole, letterboxed in their own backdrop colour, which the sync records: 70 of the catalogue's 77 square photographs (`fitStage` in `src/data/media.ts`, `scripts/photo-backdrops.mjs`) |
+| Accessibility | Three banner H1s on the homepage; no H1 on collections and search; collection images `alt=""` | One H1 per page (hero, shop header, matching sets, PDP, stores, about, journal). Product photos have alt "{name} — KAI photograph i of n", and campaign photos carry written descriptions in `media.ts`. Skip link, focus-trapped dialogs and reduced-motion paths |
+| Stores page | Template photo row on the Stores, Shipping and Size Guide pages; "READ SEA" typo; plain-text phones; one store without a number; no region filter | Region chips (Cairo, Alexandria, North Coast, Red Sea, UAE), "Directions" map links, `tel:` links, a "temporarily closed" note, and the Dubai stockists, from About Us and from kaicollections.ae's UAE stock list as read on 2026-12-05 (`Stores.tsx`, `stores.ts`) |
 | Matching line | "Kids Like Father Like Son - SS25" exists but is linked from neither the menu nor the homepage | Matching sets page and PDP "Complete the set" (adult + Mini in the same print); the homepage Kids panel pairs Mini and grown-up Yellow Zebra |
-| Hidden or internal collections | "Kids Collection BS/NA" and an all-season "New Arrivals" are publicly reachable | The concept reads only the three SS26 department collections linked from KAI's menu, plus their sub-collections |
-| SEO | No meta descriptions on collections; boilerplate product meta; rating markup without visible reviews; promo and season codes in titles | Out of scope: the concept is unofficial and `noindex`. These are recommendations for KAI only |
+| Hidden or internal collections | "Kids Collection BS/NA" and an all-season "New Arrivals" are publicly reachable | The concept reads the three SS26 department collections and their sub-collections. It also reads KAI's two Best Sellers collections (`ss26-mens-copy`, `ss26-womens-copy`) for the Featured order, and `ss26-new-arrivals` (titled "SS26", not linked from KAI's homepage) for its New arrivals edit. It does not read "Kids Collection BS/NA" or the all-season New Arrivals |
+| SEO | No meta descriptions on collections; boilerplate product meta; rating markup without visible reviews (in the audit's browser only; see Reviews); promo and season codes in titles | Out of scope: the concept is unofficial and `noindex` (meta robots in `index.html`, `X-Robots-Tag` in `vercel.json`). These are recommendations for KAI only |
 
 ---
 
@@ -315,28 +339,30 @@ Observed problems are Direct (live site, 2026-10-15). Responses are Concept (thi
 
 Each claim below is from the earlier file and is labelled Indexed (search engines, ≤2026-10-14). Its status is Direct (live site, 2026-10-15) unless stated.
 
-| Earlier claim (Indexed) | Status today |
+| Earlier claim (Indexed) | Status on 2026-10-15 (with re-checks) |
 | --- | --- |
 | Shopify platform (`/products/`, `/collections/`, `/pages/` URLs) | **Confirmed**: Shopify, Pipeline 8.0.0 |
-| A separate UAE storefront exists at `kaicollections.ae` | **Could not check.** The container's egress proxy refused the connection (HTTP 000), which says nothing about whether that site is up. kaicollections.com does not link to it from its homepage, About Us or product page; its `og:description` names "Egypt and UAE" |
-| Homepage: Swimwear banner "Effortless, elegant, worn all summer"; New Arrivals row with Olive Kaia, Black Cala, Matcha Perla, Brown Ruffle Tencel Dress, linen tops and skirts, Festival del Mare sarong, Funky Fish beaded tank, Black Zaria bikini top; "last chance, few pieces left"; linens; "Pass by a store…" | **Confirmed**: every named product is in today's NEW ARRIVALS row. LAST CHANCE and FEW PIECES LEFT are present; the linens banner reads "Lightweight, breathable, made for summer." |
-| Homepage included kids swimwear | **No longer true**: no kids module on the homepage today; kids are reachable from the menu only |
-| Season-labelled collection handles and titles (SS24/SS25/SS26/FW25) | **Confirmed** for SS25, SS26 and FW25 (for example "Mens - FW25", "Kids Black Friday Sale - SS25", "SS26 Mens"). SS24 was not re-checked |
-| Internal-looking names exposed ("Kids Collection BS", "Kids Collection NA") | **Confirmed**: both are still publicly reachable (HTTP 200) with those titles, though not linked from the menu or homepage |
-| New Arrivals held a large fall/winter assortment (≈257 products) while the homepage promoted swim | **Changed**: the homepage hero now links to "SS26 New arrivals" (`ss26-copy`, 265 products). `/collections/new-arrivals` holds 374 products, mostly summer types plus 12 jackets, and is not linked from the menu or homepage |
+| A separate UAE storefront exists at `kaicollections.ae` | **Could not check on 2026-10-15.** The container's egress proxy refused the connection (HTTP 000), which says nothing about whether that site was up. kaicollections.com does not link to it from its homepage, About Us or product page, but its `og:description` names "Egypt and UAE". Re-checked 2026-12-05: **reachable** (HTTP 200). It is a separate Shopify store (`Shopify.shop` "kai-collections-uae.myshopify.com", Pipeline 6.1.3, `Shopify.currency` AED, `<title>` "KAI COLLECTIONS – Kai Collections AE"), and `/pages/stores` also answers 200. Its content was not audited here; the concept's UAE stockist list draws on that stores page (`src/data/stores.ts`). kaicollections.com still does not link to it from those three pages |
+| Homepage: Swimwear banner "Effortless, elegant, worn all summer"; New Arrivals row with Olive Kaia, Black Cala, Matcha Perla, Brown Ruffle Tencel Dress, linen tops and skirts, Festival del Mare sarong, Funky Fish beaded tank, Black Zaria bikini top; "last chance, few pieces left"; linens; "Pass by a store…" | **Confirmed**: every named product was in the 2026-10-15 NEW ARRIVALS row. LAST CHANCE and FEW PIECES LEFT were present, and the linens banner read "Lightweight, breathable, made for summer." Re-checked 2026-12-05: replaced by the winter homepage (section 3) |
+| Homepage included kids swimwear | **No longer true on 2026-10-15**: no kids module on the homepage; kids were reachable from the menu only |
+| Season-labelled collection handles and titles (SS24/SS25/SS26/FW25) | **Confirmed** for SS25, SS26 and FW25 (for example "Mens - FW25", "Kids Black Friday Sale - SS25", "SS26 Mens"). SS24 was not re-checked. Re-checked 2026-12-05: the kids sale is now titled "Kids Sale - SS25", and FW26 collections have been added |
+| Internal-looking names exposed ("Kids Collection BS", "Kids Collection NA") | **Confirmed**: both were publicly reachable (HTTP 200) with those titles, though not linked from the menu or homepage. Re-checked 2026-12-05: unchanged |
+| New Arrivals held a large fall/winter assortment (≈257 products) while the homepage promoted swim | **Changed**: on 2026-10-15 the homepage hero linked to "SS26 New arrivals" (`ss26-copy`, 265 products). `/collections/new-arrivals` held 374 products, mostly summer types plus 12 jackets, and was not linked from the menu or homepage. Re-checked 2026-12-05: `new-arrivals` lists 403 products in its `products.json` |
 | Product pages carry specific copy (fabric, liner, drawcord, waist range per size, fit advice, model height and size, care) | **Partly confirmed**: the details lists are specific, but most men's swim pages open with a shared boilerplate paragraph, and "care" is a generic theme block |
 | Size selectors list all sizes with sold-out states | **Changed or misleading**: on the PDP only available sizes are displayed (the HTML still contains every size, which is probably what the index saw). Quick view shows sold-out sizes crossed out |
-| Product pages in EGP; several collection pages in USD (for example linen shirts at $23.89) | **EGP confirmed; USD not reproduced.** Every page served EGP from this environment and `?currency=USD` is ignored; the only "$" is the Shipping page's "Fixed 40$ (2000 EGP)". Other countries could not be tested |
-| "Like Father, Like Son" is a distinctive line | **Confirmed but buried**: "Kids Like Father Like Son - SS25" (30 products, 10 with a size available) is not linked from the menu or homepage |
-| Physical retail promoted from the homepage | **Confirmed**: VISIT US module and STORES in the main menu |
+| Product pages in EGP; several collection pages in USD (for example linen shirts at $23.89) | **EGP confirmed; USD not reproduced on 2026-10-15.** Every page served EGP from this environment and `?currency=USD` was ignored. The only "$" was the Shipping page's "Fixed 40$ (2000 EGP)". Re-checked 2026-12-05: **USD reproduced.** KAI's BUCKS currency widget converts displayed prices by IP location, and from this environment it shows USD (section 9). That is a likely source of the indexed USD prices. Other countries could not be tested |
+| "Like Father, Like Son" is a distinctive line | **Confirmed but buried**: "Kids Like Father Like Son - SS25" (30 products, 10 with a size available) was not linked from the menu or homepage |
+| Physical retail promoted from the homepage | **Confirmed**: VISIT US module and STORES in the main menu. Re-checked 2026-12-05: both still present |
 
 ---
 
 ## Could not check
 
-- **kaicollections.ae**: the connection was refused by this environment's egress proxy.
-- **Instagram (`instagram.com/kaicollections.eg`)**: it redirects (302) to a login wall, so no posts were read.
+- **kaicollections.ae**: on 2026-10-15 the connection was refused by this environment's egress proxy. Re-checked 2026-12-05: it now answers (see "Previously indexed findings"), but this audit does not cover it.
+- **Instagram (`instagram.com/kaicollections.eg`)**: it redirects (302) to a login wall, so no posts were read. Re-checked 2026-12-05: still a login wall.
 - **Checkout**: not opened, by design (no orders, no personal data). Shipping and tax calculation inside checkout were therefore not seen.
-- **Geolocation**: currency or market behaviour for visitors outside this environment's single network location.
-- **Field performance**: real-user Core Web Vitals. Only lab timings from one proxied datacenter run are reported above.
+- **Geolocation**: currency or market behaviour for visitors outside this environment's single network location. From this location, the 2026-12-05 re-check saw USD (section 9).
+- **Field performance**: real-user Core Web Vitals. Only lab timings from one proxied datacenter run are reported above. The performance figures in section 10 were not re-measured on 2026-12-05.
 - **Contrast ratios**: not measured, only judged by eye from screenshots.
+- **The October homepage, menus and phone layouts**: these have since changed and cannot be re-observed. Their October details rest on the 2026-10-15 session alone. That covers sections 2 and 3 (beyond the re-check notes), the cart flow in section 6, the measurements in section 10 and the phone summary in section 13.
+
